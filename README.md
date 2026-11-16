@@ -8,6 +8,30 @@ Mở **https://aunguyen.github.io/chunking/** bằng Safari → nút **Chia sẻ
 
 - Không nghe thấy giọng đọc? Kiểm tra nút gạt im lặng và âm lượng.
 
+## Giọng đọc AI (Kokoro)
+
+App đọc tiếng Anh bằng **Kokoro** — giọng AI mã nguồn mở, miễn phí, nhấn nhá tự nhiên như người thật. Đổi giọng: menu **⋯** ở phần Dịch → **Giọng đọc** (hoặc **Tuỳ chỉnh** ở phần Nghe). Có 5 giọng: **Heart** (mặc định, nữ Mỹ), Bella, Emma (giọng Anh), Michael, Puck — bấm ▶ để nghe thử. Chọn **Giọng của máy** nếu muốn dùng giọng có sẵn của iPhone / máy tính.
+
+- **Máy tính tạo giọng**: lần đầu tải mô hình (~330 MB nếu máy có GPU, ~90 MB nếu không — lưu lại trong trình duyệt, lần sau không tải nữa), rồi tự tạo âm thanh chạy nền cho mọi câu (cụm, đáp án, câu nghe, câu gợi ý), ưu tiên cụm đang mở. Mỗi câu thành một file MP3 nhỏ (~20 KB), lưu trong máy và trên tài khoản.
+- **iPhone chỉ tải về** các file đó (nhẹ, không chạy mô hình). Câu chưa có giọng AI (vd. cụm vừa thêm trên iPhone) → tạm đọc bằng giọng của máy; mở app trên máy tính là được tạo bù.
+- Sửa câu → câu mới tự được tạo lại. Đổi giọng → máy tính tạo lại toàn bộ (chạy nền).
+- Công tắc **Tạo giọng trên máy này** trong bảng Giọng đọc: mặc định bật trên máy tính, tắt trên điện thoại (bật được nhưng nặng, chậm, tốn pin).
+- Mất mạng: dùng âm thanh đã lưu trong máy.
+- Mã nguồn: `js/tts.js` (tạo / lưu / tải), `js/kokoro-worker.js` (chạy mô hình), `js/speech.js` (phát).
+
+**Cần một lần: cho phép lưu giọng lên tài khoản.** Firebase Console → Firestore Database → **Rules** → thay toàn bộ bằng đoạn dưới rồi bấm **Publish** (quy tắc cũ chỉ cho ghi vào `users/{uid}`, đoạn mới cho thêm các thư mục con như `users/{uid}/tts`, vẫn chỉ chủ tài khoản đọc / ghi được):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
 ## Tài khoản & đồng bộ (học tiếp trên máy khác)
 
 Bấm **Đăng nhập** ở góc trên trang chủ → **Tạo tài khoản** (email + mật khẩu). Từ đó điểm, tiến độ, thời gian học, cụm tự thêm, từ tương đương… tự đồng bộ giữa các máy đăng nhập cùng tài khoản (dùng Firebase của Google, gói miễn phí).
@@ -77,7 +101,7 @@ Rồi mở http://localhost:8765
 - Bấm các chip hoặc **Tuỳ chỉnh** để đổi: tốc độ đọc, số lần nghe (1/2/3), lượt nói (câu +1s / +2s / +3s, 1,5× / 2× câu), số vòng mỗi câu, hiện chữ (luôn hiện / chỉ hiện khi nhắc lại / ẩn), giọng đọc, tiếng “ting”, nghĩa tiếng Việt, lặp cả danh sách.
 - Câu nghe xong được đánh dấu ✓; nghe hết danh sách = 1 lượt. Xong 1 lượt thì thanh **Nghe** trên trang chủ giữ **xanh** theo lịch giãn dần **2 → 4 → 8 → 15 → 30 ngày** (mỗi lần nghe lại đúng hạn thì lên 1 bậc; nghe thêm trong lúc đang xanh không tính); hết hạn thì về xám, tính lại từ đầu và hiện nhãn **Đến hạn nghe lại**.
 - Phím tắt: `Space` phát / tạm dừng, `←` `→` chuyển câu.
-- Giọng đọc lấy từ trình duyệt. Trên Mac nên chọn **Samantha** (Mỹ) hoặc **Daniel** (Anh). Muốn thêm giọng: *System Settings → Accessibility → Spoken Content → System Voice → Manage Voices*.
+- Giọng đọc: xem mục **Giọng đọc AI (Kokoro)** ở trên. Nếu chọn **Giọng của máy**, app tự ưu tiên giọng Premium / Enhanced; muốn thêm giọng: iPhone *Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói*, Mac *System Settings → Accessibility → Spoken Content → System Voice → Manage Voices*.
 
 ### Nghe trên iPhone khi tắt màn hình (Phần 2)
 
@@ -166,7 +190,9 @@ index.html        trang chính
 css/styles.css    giao diện (tự đổi theo chế độ sáng/tối của máy)
 data/chunks.js    DỮ LIỆU — chỉ cần sửa file này
 js/grader.js      chấm điểm + đánh dấu chỗ sai
-js/speech.js      giọng đọc (Web Speech API)
+js/speech.js      phát giọng đọc (file giọng AI hoặc Web Speech API)
+js/tts.js         giọng AI Kokoro: tạo / lưu (IndexedDB + tài khoản) / tải âm thanh từng câu
+js/kokoro-worker.js chạy mô hình Kokoro trong worker (tự lưu file mô hình vào IndexedDB)
 js/sync.js        đăng nhập + đồng bộ tài khoản (Firebase)
 js/app.js         trang chủ, phần Dịch, phần Nghe, Tổng kết, Thêm / sửa cụm, sao lưu
 Tao-bai-nghe.command  bấm đúp để tạo file bài nghe cho iPhone

@@ -21,7 +21,7 @@
   const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
   const PREFIX = "chunking:";
   const META_KEY = PREFIX + "__sync";               // { uid, email, t: {key: ms}, pending: {key: 1} } — không đồng bộ
-  const LOCAL_ONLY = new Set(["prefill", "home-focus"]); // trạng thái tạm, chỉ của máy này
+  const LOCAL_ONLY = new Set(["prefill", "home-focus", "tts-gen"]); // trạng thái tạm / cài đặt riêng của máy này
   const FLUSH_DELAY = 4000, MIN_GAP = 15000, PULL_GAP = 30000;
 
   // ---------- Dữ liệu phụ ----------
@@ -103,6 +103,11 @@
     return loading;
   }
   const docRef = () => db.collection("users").doc(user.uid);
+  async function ttsRef(key) {
+    if (!meta.uid) return null;
+    await ensureFirebase();
+    return user ? docRef().collection("tts").doc(key) : null;
+  }
 
   function wipeLocal() {
     ls.keys().filter(k => k.startsWith(PREFIX)).forEach(ls.del);
@@ -221,8 +226,25 @@
       if (user) { try { await flush(); } catch (e) { /* bỏ qua */ } await auth.signOut(); }
       wipeLocal();
       ls.del(META_KEY);
+      if (root.Tts) root.Tts.clearLocal(); // âm thanh giọng đọc của tài khoản cũ
     },
     syncNow() { return user ? pull() : Promise.resolve(); },
+    // Giọng đọc AI: mỗi câu một file MP3 nhỏ ở users/{uid}/tts/{khoá} (không nằm trong dữ liệu đồng bộ chính)
+    //   undefined = chưa đăng nhập · null = chưa có trên tài khoản
+    async ttsGet(key) {
+      const ref = await ttsRef(key);
+      if (!ref) return undefined;
+      const snap = await ref.get();
+      if (!snap.exists) return null;
+      const x = snap.data() || {};
+      return x.a && x.a.toUint8Array ? { a: x.a.toUint8Array(), d: x.d || 0 } : null;
+    },
+    async ttsPut(key, rec) {
+      const ref = await ttsRef(key);
+      if (!ref) return false;
+      await ref.set({ t: rec.t, v: rec.v, d: rec.d, a: root.firebase.firestore.Blob.fromUint8Array(rec.a), at: Date.now() });
+      return true;
+    },
     hasPending: () => Object.keys(meta.pending).length > 0,
     info,
     on(ev, fn) { handlers[ev].push(fn); }

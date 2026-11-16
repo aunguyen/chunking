@@ -1117,3 +1117,36 @@ body.no-scroll { overflow: hidden; }
 .dlg { border-radius: 20px; }
 .dlg h3 { font-weight: 900; }
 .btn.big { height: auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px; line-height: 1.25; text-align: center; }
+
+/* =========================================================
+   GIỌNG ĐỌC AI — bảng chọn giọng
+   ========================================================= */
+.vs-sheet .ls-body { gap: 8px; }
+.vs-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); }
+.vs-row.on { border-color: var(--accent-line); background: var(--accent-soft); }
+.vs-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px; border: 0; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.vs-dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--surface); }
+.vs-row.on .vs-dot { border: 7px solid var(--blue-btn); }
+.vs-tx { display: flex; flex-direction: column; min-width: 0; }
+.vs-tx b { font-weight: 900; font-size: 1rem; }
+.vs-tx em { font-style: normal; font-weight: 900; font-size: .7rem; padding: 1px 7px; border-radius: 8px; background: var(--good-soft); color: var(--good); vertical-align: 2px; }
+.vs-tx small { color: var(--muted); font-weight: 700; font-size: .8rem; }
+.vs-try { flex: none; color: var(--accent); }
+.vs-try .ic { width: 16px; height: 16px; }
+.vs-try.busy { animation: blink .6s ease-in-out infinite alternate; }
+#vs-sys { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; }
+.vs-note { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.vs-status { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
+.vs-prog { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: .85rem; color: var(--text-2); }
+.vs-bar { flex: 1; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.vs-bar i { display: block; height: 100%; border-radius: 99px; background: var(--green); transition: width .3s; }
+.vs-line { margin: 0; font-weight: 700; font-size: .875rem; line-height: 1.45; }
+.vs-line .ic { width: 16px; height: 16px; color: var(--good); vertical-align: -3px; }
+.vs-warn { margin: 0; padding: 8px 10px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-weight: 800; font-size: .82rem; }
+.vs-warn .ic { width: 15px; height: 15px; vertical-align: -3px; }
+.vs-gen { align-items: flex-start; }
+.vs-gen input { flex: none; margin-top: 2px; }
+.vs-gen span { display: flex; flex-direction: column; }
+.vs-gen b { font-weight: 900; }
+.vs-gen small { color: var(--muted); font-weight: 700; font-size: .78rem; }
+#voice-btn .ic { width: 16px; height: 16px; }

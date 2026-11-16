@@ -63,7 +63,8 @@
     calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     dots: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.3 1 2.1V16h6v-.4c0-.8.4-1.5 1-2.1A6 6 0 0 0 12 3z"/>'
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.3 1 2.1V16h6v-.4c0-.8.4-1.5 1-2.1A6 6 0 0 0 12 3z"/>',
+    wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'
   };
   const icon = (name, cls = "") =>
     `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -459,14 +460,24 @@
   })();
 
   // ---------- Giọng đọc ----------
-  const LISTEN_DEFAULTS = { rate: 0.9, listens: 2, gapMode: "+2", rounds: 1, ting: true, textMode: "show", voiceURI: "", viMode: true, loop: false };
+  const LISTEN_DEFAULTS = { rate: 0.9, listens: 2, gapMode: "+2", rounds: 1, ting: true, textMode: "show", viMode: true, loop: false };
   const listenSettings = () => Object.assign({}, LISTEN_DEFAULTS, store.get("listen-settings", {}));
+  // Giọng: "kokoro:<id>" = giọng AI Kokoro (mặc định) · "sys:<uri>" = giọng của máy ("sys:" = tự chọn giọng tốt nhất)
+  const DEFAULT_VOICE = "kokoro:af_heart";
+  const voicePref = () => store.get("voice", DEFAULT_VOICE);
+  const aiVoice = () => { const v = voicePref(); return window.Tts && v.startsWith("kokoro:") ? v.slice(7) : null; };
+  function voiceLabel(v = voicePref()) {
+    const k = window.Tts && v.startsWith("kokoro:") && Tts.VOICES.find(x => "kokoro:" + x.id === v);
+    if (k) return k.name;
+    const sys = v.startsWith("sys:") && Speech.getVoices().find(x => x.voiceURI === v.slice(4));
+    return sys ? sys.name : "Giọng của máy";
+  }
   let pauseActivePlayer = null; // phần Nghe đăng ký để tạm dừng khi bấm nghe lẻ một câu
   function sayOnce(text) {
     if (pauseActivePlayer) pauseActivePlayer();
     const s = listenSettings();
     Speech.cancel();
-    setTimeout(() => Speech.speak(text, { rate: s.rate, voiceURI: s.voiceURI }), 60);
+    setTimeout(() => Speech.speak(text, { rate: s.rate, voiceURI: voicePref() }), 60);
   }
 
   // =========================================================
@@ -855,6 +866,7 @@
     store.set("tab:" + c.id, tab);
     store.set("stats:last", c.id);
     document.title = `${pretty(c.chunk)} · Chunking`;
+    ttsWant(c, true); // chuẩn bị giọng AI cho các câu của cụm này trước
     if (tab === "translate") {
       app.innerHTML = '<section id="pane"></section>';
       renderTranslate(c, app.querySelector("#pane"));
@@ -1315,6 +1327,7 @@
         { act: "listen", icon: "headphones", label: "Nghe & nhắc lại" },
         { act: "cue", icon: "bulb", label: "Gợi ý & nhắc lại" },
         { act: "say", icon: "volume", label: "Nghe phát âm cụm" },
+        { act: "voice", icon: "wave", label: "Giọng đọc" },
         { act: "edit", icon: "edit", label: "Sửa cụm" },
         { act: "reset", icon: "refresh", label: "Làm lại cả bài", danger: true }
       ], act => {
@@ -1323,6 +1336,7 @@
         else if (act === "cue") location.hash = base + "/goi-y";
         else if (act === "edit") location.hash = base + "/sua";
         else if (act === "say") sayOnce(spokenChunk(c));
+        else if (act === "voice") openVoiceSheet();
         else if (act === "reset") resetAll();
       }, `<b><mark>${esc(pretty(c.chunk))}</mark></b><span>${esc(c.meaning || "")}</span>`);
     }
@@ -1540,7 +1554,7 @@
           <div class="opt-row"><span>${g.label}</span>
             <div class="opt-group" data-k="${g.k}">${g.opts.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join("")}</div>
           </div>`).join("")}
-        <div class="opt-row"><span>Giọng đọc</span><select id="voice"><option value="">Mặc định</option></select></div>
+        <div class="opt-row"><span>Giọng đọc</span><button class="btn sm" id="voice-btn">${icon("wave")} <span id="voice-name">${esc(voiceLabel())}</span></button></div>
         <div class="toggles">
           <label class="switch"><input type="checkbox" data-t="ting"> Tiếng “ting” báo lượt nói</label>
           <label class="switch"><input type="checkbox" data-t="viMode"> Hiện nghĩa tiếng Việt</label>
@@ -1665,7 +1679,7 @@
           phase = "speaking";
           render();
           const text = CUE && heard === 1 ? splits[idx].cue : it.en;
-          const d = await Speech.speak(text, { rate: settings.rate, voiceURI: settings.voiceURI });
+          const d = await Speech.speak(text, { rate: settings.rate, voiceURI: voicePref() });
           if (id !== runId) return;
           if (!CUE || heard === 0) dur = d; // lượt nói luôn tính theo độ dài câu đầy đủ
           if (heard < plays - 1 && !(await pauseFor(500, id))) return;
@@ -1721,6 +1735,7 @@
       if (t.closest("#next")) return jump(idx + 1);
       if (t.closest("[data-tune]")) return togglePanel();
       if (t.closest("#panel-close")) return togglePanel(false);
+      if (t.closest("#voice-btn")) { pause(); return openVoiceSheet(() => { $("#voice-name").textContent = voiceLabel(); }); }
       const opt = t.closest(".opt-group button");
       if (opt) {
         const k = opt.parentElement.dataset.k;
@@ -1734,17 +1749,9 @@
     });
     panelEl.addEventListener("change", e => {
       if (e.target.dataset.t) settings[e.target.dataset.t] = e.target.checked;
-      else if (e.target.id === "voice") settings.voiceURI = e.target.value;
       saveSettings();
     });
 
-    const voiceSel = $("#voice");
-    Speech.onVoices(vs => {
-      if (!vs.length) return;
-      voiceSel.innerHTML = vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} — ${esc(v.lang)}</option>`).join("");
-      if (vs.some(v => v.voiceURI === settings.voiceURI)) voiceSel.value = settings.voiceURI;
-      else settings.voiceURI = voiceSel.value;
-    });
 
     const onKey = e => {
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1760,6 +1767,140 @@
 
     syncPanel();
     renderChips();
+    render();
+  }
+
+  // =========================================================
+  // GIỌNG ĐỌC AI (Kokoro) — chuẩn bị âm thanh trước + bảng chọn giọng
+  // =========================================================
+  // Các câu app sẽ đọc của một cụm: cụm, mọi đáp án, câu trong phần Nghe (+ câu gợi ý ở phần 3)
+  function ttsTextsOf(c) {
+    const main = new Set([spokenChunk(c)]), cues = new Set();
+    (c.sentences || []).forEach(s => (s.en || []).forEach(t => main.add(t)));
+    playlistFor(c).forEach(it => { main.add(it.en); cues.add(cueSplit(c, it.en).cue); });
+    main.forEach(t => cues.delete(t));
+    return { main: [...main].filter(Boolean), cues: [...cues].filter(Boolean) };
+  }
+  function ttsWant(c, now) {
+    const v = aiVoice();
+    if (!v) return;
+    const { main, cues } = ttsTextsOf(c);
+    Tts.want(main, v, now ? 2 : 1);
+    Tts.want(cues, v, now ? 1.8 : 0.5);
+  }
+  function ttsAllTexts() {
+    const all = new Set();
+    CHUNKS.forEach(c => { const { main, cues } = ttsTextsOf(c); main.concat(cues).forEach(t => all.add(t)); });
+    return [...all];
+  }
+  function ttsWantAll() {
+    if (!window.Tts) return;
+    CHUNKS.forEach(c => ttsWant(c, false));
+    if (Tts.status().genHere) Tts.VOICES.forEach(x => Tts.want([Tts.SAMPLE], x.id, 1.5)); // bản nghe thử cho iPhone
+  }
+
+  // Bảng chọn giọng (mở từ menu ⋯ của phần Dịch hoặc Tuỳ chỉnh của phần Nghe)
+  function openVoiceSheet(onClose) {
+    if (!window.Tts) return toast("Trình duyệt này chưa dùng được giọng AI");
+    const ov = document.createElement("div");
+    ov.className = "list-ov";
+    document.body.appendChild(ov);
+    document.body.classList.add("no-scroll");
+    const rate = () => listenSettings().rate;
+    const row = (val, name, desc, tag) => `
+      <div class="vs-row${voicePref() === val || (val === "sys:" && voicePref().startsWith("sys:")) ? " on" : ""}">
+        <button class="vs-pick" data-voice="${esc(val)}"><span class="vs-dot"></span>
+          <span class="vs-tx"><b>${esc(name)}${tag ? ` <em>${tag}</em>` : ""}</b><small>${esc(desc)}</small></span></button>
+        <button class="icon-btn vs-try" data-try="${esc(val)}" aria-label="Nghe thử ${esc(name)}">${icon("play")}</button>
+      </div>`;
+    function sysSelect() {
+      const v = voicePref();
+      if (!v.startsWith("sys:")) return "";
+      const vs = Speech.getVoices();
+      return `<select id="vs-sys" aria-label="Chọn giọng của máy"><option value="sys:">Tự chọn giọng tốt nhất${vs[0] ? ` (${esc(vs[0].name)})` : ""}</option>
+        ${vs.map(x => `<option value="sys:${esc(x.voiceURI)}"${v === "sys:" + x.voiceURI ? " selected" : ""}>${esc(x.name)} — ${esc(x.lang)}</option>`).join("")}</select>
+        <p class="vs-note">Muốn giọng của máy hay hơn: vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → tải giọng <b>Premium</b> (vd. Ava, Zoe).</p>`;
+    }
+    function statusHtml() {
+      const st = Tts.status(), v = aiVoice();
+      const gen = `<label class="switch vs-gen"><input type="checkbox" id="vs-gen"${st.genHere ? " checked" : ""}${st.canGen ? "" : " disabled"}>
+          <span><b>Tạo giọng trên máy này</b><small>${!st.canGen ? "Trình duyệt này không chạy được mô hình."
+            : st.mobile ? "Không nên bật trên điện thoại: nặng, chậm, tốn pin. Máy tính tạo giọng rồi gửi qua tài khoản."
+            : `Nên bật trên máy tính. Lần đầu tải mô hình khoảng ${st.modelMB} MB, sau đó máy giữ lại.`}</small></span></label>`;
+      if (!v) return gen;
+      const all = ttsAllTexts(), got = Tts.count(all, v), pct = all.length ? Math.round((got / all.length) * 100) : 100;
+      const name = voiceLabel();
+      let line;
+      if (got >= all.length) line = `${icon("circleCheck")} Đã có giọng ${esc(name)} cho tất cả ${all.length} câu.`;
+      else if (st.genHere && st.engine === "loading") {
+        const p = st.prog && st.prog.total ? Math.round((st.prog.loaded / st.prog.total) * 100) : 0;
+        line = `Đang tải mô hình giọng đọc… <b>${p}%</b>${st.firstLoad ? ` (lần đầu ~${st.modelMB} MB)` : ""}. Trong lúc chờ, app đọc bằng giọng của máy.`;
+      } else if (st.genHere && st.engine === "error") {
+        line = `Không chạy được mô hình trên máy này (${esc(st.engineErr)}). <button class="link" id="vs-retry">Thử lại</button>`;
+      } else if (st.genHere) line = st.queue ? `Đang tạo giọng ${esc(name)} cho các câu còn lại…` : `Còn ${all.length - got} câu chưa có giọng — mở cụm đó để tạo.`;
+      else line = st.cloud === "off" ? "Đăng nhập để nhận giọng do máy tính tạo sẵn. Câu chưa có sẽ tạm đọc bằng giọng của máy."
+        : `Máy này nhận giọng do máy tính tạo sẵn (qua tài khoản)${st.queue ? " — đang tải về…" : ""}. Câu chưa có sẽ tạm đọc bằng giọng của máy.`;
+      const denied = st.cloud === "denied"
+        ? `<p class="vs-warn">${icon("alert")} Chưa lưu được giọng lên tài khoản: cần cập nhật quy tắc Firebase (xem README, mục “Giọng đọc AI”).</p>` : "";
+      return `<div class="vs-prog"><div class="vs-bar"><i style="width:${pct}%"></i></div><span>${got}/${all.length} câu</span></div>
+        <p class="vs-line">${line}</p>${denied}${gen}`;
+    }
+    function render() {
+      ov.innerHTML = `
+        <div class="list-sheet vs-sheet" role="dialog" aria-modal="true" aria-label="Giọng đọc">
+          <div class="grabber"></div>
+          <div class="ls-head"><div><b>Giọng đọc</b><small>Giọng AI Kokoro — miễn phí, đọc tự nhiên như người thật</small></div>
+            <button class="icon-btn" data-close aria-label="Đóng">${icon("x")}</button></div>
+          <div class="ls-body">
+            ${Tts.VOICES.map(x => row("kokoro:" + x.id, x.name, x.desc, x.id === "af_heart" ? "Đề xuất" : "")).join("")}
+            ${row("sys:", "Giọng của máy", "Giọng có sẵn của iPhone / máy tính — không cần tải gì")}
+            ${sysSelect()}
+            <div class="vs-status" id="vs-status">${statusHtml()}</div>
+          </div>
+        </div>`;
+    }
+    const refresh = () => { const el = ov.querySelector("#vs-status"); if (el && !el.contains(document.activeElement)) el.innerHTML = statusHtml(); };
+    const off = Tts.on(refresh);
+    const close = () => { off(); document.removeEventListener("keydown", onKey, true); ov.remove(); document.body.classList.remove("no-scroll"); if (onClose) onClose(); };
+    const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+    function pick(val) {
+      if (val === "sys:" && voicePref().startsWith("sys:")) return;
+      store.set("voice", val);
+      ttsWantAll();
+      render();
+      toast(val.startsWith("sys:") ? "Đã chọn giọng của máy" : `Đã chọn giọng ${voiceLabel()}`);
+    }
+    async function tryVoice(val) {
+      Speech.cancel();
+      if (pauseActivePlayer) pauseActivePlayer();
+      if (val.startsWith("sys:")) return Speech.speak(Tts.SAMPLE, { rate: rate(), voiceURI: voicePref().startsWith("sys:") ? voicePref() : "sys:" });
+      const btn = ov.querySelector(`[data-try="${val}"]`);
+      if (btn) btn.classList.add("busy");
+      const clip = await Tts.clip(Tts.SAMPLE, val.slice(7));
+      if (btn) btn.classList.remove("busy");
+      if (clip) return Speech.playClip(clip, rate());
+      const st = Tts.status();
+      toast(st.genHere ? "Đang chuẩn bị giọng này — thử lại sau ít giây" : "Chưa có bản nghe thử — mở app trên máy tính để tạo giọng");
+    }
+    ov.addEventListener("click", e => {
+      const t = e.target;
+      if (t === ov || t.closest("[data-close]")) return close();
+      const tr = t.closest("[data-try]");
+      if (tr) return tryVoice(tr.dataset.try);
+      const pk = t.closest("[data-voice]");
+      if (pk) return pick(pk.dataset.voice);
+      if (t.closest("#vs-retry")) { Tts.retry(); ttsWantAll(); return refresh(); }
+    });
+    ov.addEventListener("change", e => {
+      if (e.target.id === "vs-sys") { store.set("voice", e.target.value); return; }
+      if (e.target.id === "vs-gen") {
+        store.set("tts-gen", e.target.checked);
+        Tts.setGenerate(e.target.checked);
+        if (e.target.checked) ttsWantAll();
+        refresh();
+      }
+    });
+    document.addEventListener("keydown", onKey, true);
     render();
   }
 
@@ -2601,4 +2742,20 @@
   }
 
   route();
+
+  // Giọng AI: máy tính tạo giọng chạy nền cho mọi câu; điện thoại tải về từ tài khoản
+  if (window.Tts) {
+    Tts.setGenerate(store.get("tts-gen", Tts.genDefault));
+    let told = false;
+    Tts.on(st => {
+      if (told || !st.genHere || st.engine !== "loading" || !st.firstLoad) return;
+      told = true;
+      toast(`Đang tải giọng đọc AI lần đầu (~${st.modelMB} MB) — trong lúc chờ, app đọc bằng giọng của máy`);
+    });
+    setTimeout(() => { ttsWantAll(); Tts.syncUp(); }, 2500);
+    if (window.Sync) {
+      Sync.on("change", () => setTimeout(ttsWantAll, 500)); // có cụm mới từ máy khác
+      Sync.on("state", st => { if (st.loggedIn && st.state === "synced") Tts.syncUp(); });
+    }
+  }
 })();
