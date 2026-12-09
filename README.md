@@ -96,7 +96,8 @@ Chọn bộ nào thì trang chủ (thẻ Học tiếp, bộ lọc, ô tìm, danh
 - **Bậc thang cho câu khó** — câu dài được chia sẵn thành 2–4 mảnh ý:
   - **Bước 1 · Học từng mảnh**: mỗi mảnh hiện tiếng Việt → tiếng Anh (app đọc mảnh đó), bạn **gõ lại** mảnh; gõ khớp là tự sang mảnh sau. Enter khi chưa khớp → báo “Đúng 5/8 chữ — chữ … chưa khớp”.
   - **Bước 2 · Ghép cả câu**: chạm các thẻ chữ đã xáo trộn theo đúng thứ tự (cụm chunk là 1 thẻ vàng; chạm thẻ đã xếp để bỏ ra, Backspace bỏ thẻ cuối). Xếp sai thì giữ phần đầu đúng, trả phần sai về; xếp đúng → chấm 10/10.
-  - **Tự bật** với câu **B2 lần đầu gặp**; câu khác có nút **Chia nhỏ câu** cạnh chip cụm. Nút **TỰ DỊCH** / **GÕ CẢ CÂU** ở đáy để thoát ra gõ bình thường.
+  - **Tự bật** với câu **B2 lần đầu gặp**; **mọi câu của mọi cụm** (cả ngày ôn lại) đều có nút **Chia nhỏ câu** cạnh chip cụm. Nút **TỰ DỊCH** / **GÕ CẢ CÂU** ở đáy để thoát ra gõ bình thường.
+  - Cách chia: mảnh soạn sẵn (`parts`) → app tự chia câu dài theo dấu câu / từ nối (có tiếng Việt từng mảnh) → câu từ 6 chữ cắt ở chỗ có cụm chunk (`Let's / count from one to ten.`) → câu rất ngắn thì Bước 1 là **nhìn & gõ lại cả câu**.
   - Câu dùng bậc thang hoặc gợi ý vẫn được điểm và tính vào mục tiêu, nhưng ghi **“Có trợ giúp”**: không tính “đúng ngay”, **hôm sau quay lại** (không được nghỉ 2+ ngày). Lần ôn sau không tự bật bậc thang — tự gõ cả câu, bí thì bấm Chia nhỏ câu / Gợi ý.
 - **Nghỉ & ôn lại:** câu đúng 10/10 **ngay lần đầu** được nghỉ, và mỗi lần ôn lại vẫn đúng ngay thì nghỉ lâu hơn: **2 → 4 → 8 → 15 → 30 ngày** — hiện mờ với nhãn “Nghỉ đến T7, 10/10 · lần 2”, app bỏ qua (vẫn bấm xem lại được). Câu phải làm lại mới đúng thì **hôm sau** quay lại, rồi lần nghỉ sau ngắn hơn 1 bậc. Đến hạn, câu trở lại như mới với nhãn **Ôn lại**; trang chủ báo “N câu đến hạn ôn”, cụm mà mọi câu đang nghỉ thì hiện “Đã thuộc — ôn lại …”.
 - Muốn sửa câu cũ → bấm vào câu đó, sửa, Enter để chấm lại.

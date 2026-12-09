@@ -1209,7 +1209,7 @@
         <div class="tr-q">
           ${headHtml(i, "Dịch sang tiếng Anh")}
           <div class="tr-bubble">${esc(S[i].vi)}</div>
-          <div class="tr-chunk">Dùng cụm <mark>${esc(label)}</mark>${!reviewing && PARTS[i].length >= 2
+          <div class="tr-chunk">Dùng cụm <mark>${esc(label)}</mark>${!reviewing && PARTS[i].length
             ? `<button class="lad-open" data-ladder>${icon("ladder")} Chia nhỏ câu</button>` : ""}</div>
           ${!reviewing && hintSt.i === i && hintSt.lvl ? hintHtml(i) : ""}
           ${strict && tries(i).length ? `<div class="attempts">${triesHtml(i)}${retrying ? " · chưa đúng 100% — <b>gõ lại cả câu</b>" : ""}</div>` : ""}
@@ -1234,15 +1234,15 @@
       if (L.step === "parts") {
         return `
         <div class="tr-q lad">
-          ${headHtml(i, "Học từng mảnh")}
-          <p class="lad-sub">${icon("ladder")} Bước 1/2 · Nhìn đáp án, gõ lại từng mảnh</p>
+          ${headHtml(i, P.length > 1 ? "Học từng mảnh" : "Nhìn & gõ lại")}
+          <p class="lad-sub">${icon("ladder")} Bước 1/2 · Nhìn đáp án, gõ lại ${P.length > 1 ? "từng mảnh" : "cả câu"}</p>
           <div class="tr-bubble">${esc(S[i].vi)}</div>
           <ol class="lad-parts">${P.map((p, k) => {
             const vi = p.vi ? `<span class="lp-vi">${esc(p.vi)}</span>` : "";
             if (k < L.k) return `<li class="done">${vi}<span class="lp-en" data-en>${icon("check")}<span>${highlight(c, p.en)}</span></span></li>`;
             if (k > L.k) return `<li class="todo">${vi}<span class="lp-en">• • •</span></li>`;
             return `<li class="cur">${vi}<span class="lp-en" data-en><span>${highlight(c, p.en)}</span>${sayBtn(p.en)}</span>
-              <textarea class="lad-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="Gõ lại mảnh này…" aria-label="Gõ lại mảnh ${k + 1}">${esc(L.typed)}</textarea>
+              <textarea class="lad-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="${P.length > 1 ? "Gõ lại mảnh này…" : "Gõ lại câu này…"}" aria-label="Gõ lại mảnh ${k + 1}">${esc(L.typed)}</textarea>
               <span class="lad-msg">${L.msg}</span></li>`;
           }).join("")}</ol>
         </div>`;
@@ -1294,7 +1294,7 @@
       let k = 0;
       while (k < a.length && a[k] === b[k]) k++;
       const msgEl = stageEl.querySelector(".lad-msg"), ta = stageEl.querySelector(".lad-in");
-      L.msg = !a.length ? "Gõ lại mảnh tiếng Anh ở trên nhé" : `Đúng ${k}/${b.length} chữ — chữ “${esc(b[k] || "")}” chưa khớp`;
+      L.msg = !a.length ? `Gõ lại ${P.length > 1 ? "mảnh" : "câu"} tiếng Anh ở trên nhé` : `Đúng ${k}/${b.length} chữ — chữ “${esc(b[k] || "")}” chưa khớp`;
       if (msgEl) msgEl.innerHTML = L.msg;
       if (ta) { ta.classList.remove("shake"); void ta.offsetWidth; ta.classList.add("shake"); }
     }
@@ -1830,14 +1830,51 @@
     return { cue: text.slice(0, words[best.k].e), cutChar: words[best.k + 1].s };
   }
 
-  // Bậc thang: các mảnh ý của câu → [{ vi, en }] (soạn sẵn trong dữ liệu "parts"; không có thì app tự chia; câu ngắn → [])
+  // Bậc thang: các mảnh ý của câu → [{ vi, en }]. Thứ tự ưu tiên:
+  //   1. soạn sẵn trong dữ liệu "parts"   2. app tự chia câu dài theo dấu câu / từ nối (có tiếng Việt từng mảnh)
+  //   3. câu ≥ 6 chữ: cắt ở ranh giới cụm chunk (chỉ tiếng Anh)   4. câu rất ngắn: 1 mảnh = cả câu (nhìn rồi gõ lại)
   function sentenceParts(c, s) {
     if (Array.isArray(s.parts) && s.parts.length >= 2) {
       return s.parts.map(p => (Array.isArray(p) ? { vi: String(p[0] || ""), en: String(p[1] || "") } : { vi: String((p && p.vi) || ""), en: String((p && p.en) || "") }))
         .filter(p => p.en.trim());
     }
     const en0 = (s.en || [])[0] || "", m = matcherFor(c);
-    return Grader.splitParts(s.vi || "", en0, /…/.test(m.label) ? null : m.range(en0)); // cụm có chỗ trống thì được cắt giữa cụm
+    if (!en0.trim()) return [];
+    const auto = Grader.splitParts(s.vi || "", en0, /…/.test(m.label) ? null : m.range(en0)); // cụm có chỗ trống thì được cắt giữa cụm
+    return auto.length >= 2 ? auto : chunkCutParts(m, en0);
+  }
+  function chunkCutParts(m, en0) {
+    const one = [{ vi: "", en: en0.trim() }];
+    const W = t => Grader.normalizeText(t).join(" ");
+    const toks = [...en0.matchAll(/\S+/g)].map(x => ({ a: x.index, b: x.index + x[0].length, w: W(x[0]) }));
+    const r = m.range(en0);
+    if (toks.length < 6 || !r) return one;
+    const first = toks.findIndex(t => t.b > r[0]);
+    let last = -1;
+    toks.forEach((t, k) => { if (t.a < r[1]) last = k; });
+    if (first < 0 || last < first) return one;
+    const cuts = new Set([first, last + 1]);
+    // cụm có chỗ trống (First … then): cắt thêm trước mỗi phần cố định sau "…"
+    const fixed = m.label.split(/…|\.\.\./).map(x => x.trim()).filter(Boolean);
+    let from = first;
+    fixed.slice(1).forEach(f => {
+      const w0 = W(f.split(/\s+/)[0]);
+      for (let j = from + 1; j <= last; j++) if (toks[j].w === w0) { cuts.add(j); from = j; break; }
+    });
+    const bounds = [...cuts].filter(k => k > 0 && k < toks.length).sort((a, b) => a - b);
+    let pieces = [0, ...bounds].map((a, k, arr) => [a, k + 1 < arr.length ? arr[k + 1] : toks.length]);
+    const wholeChunk = ([a, b]) => a === first && b === last + 1; // mảnh đúng bằng cả cụm (Let's / Good job) thì được 1 chữ
+    // mảnh 1 chữ dính vào mảnh bên cạnh (kể cả "or" / "then" của cụm có chỗ trống)
+    for (let k = 0; k < pieces.length && pieces.length > 1;) {
+      const [a, b] = pieces[k];
+      if (b - a >= 2 || wholeChunk(pieces[k])) { k++; continue; }
+      if (k + 1 < pieces.length) pieces.splice(k, 2, [a, pieces[k + 1][1]]);
+      else pieces.splice(k - 1, 2, [pieces[k - 1][0], b]);
+    }
+    // câu ≤ 8 chữ: tối đa 2 mảnh (gộp phần trước cụm vào cụm: "She always comes up with / great ideas.")
+    while (pieces.length > 2 && toks.length <= 8) pieces.splice(0, 2, [pieces[0][0], pieces[1][1]]);
+    if (pieces.length < 2) return one;
+    return pieces.map(([a, b]) => ({ vi: "", en: en0.slice(toks[a].a, toks[b - 1].b) }));
   }
   const partsText = parts => (parts || []).map(p => (Array.isArray(p) ? `${p[0]} = ${p[1]}` : `${p.vi} = ${p.en}`)).join("\n");
 
@@ -2767,7 +2804,8 @@
     function autoPartsHint(s) {
       const en0 = (s.en || [])[0] || "";
       const auto = en0 ? Grader.splitParts(s.vi || "", en0, null) : [];
-      return auto.length ? "App tự chia:\n" + auto.map(p => `${p.vi || "…"} = ${p.en}`).join("\n") : "Câu ngắn — app không chia. Muốn chia thì gõ, ví dụ:\nDù hạn chót rất gấp = Although the deadline was very tight";
+      return auto.length ? "App tự chia:\n" + auto.map(p => `${p.vi || "…"} = ${p.en}`).join("\n")
+        : "Để trống: app cắt ở chỗ có cụm chunk (câu rất ngắn thì gõ lại cả câu). Muốn tự chia thì gõ, ví dụ:\nDù hạn chót rất gấp = Although the deadline was very tight";
     }
     function parsePartsText(txt) {
       return String(txt || "").split("\n").map(l => {
