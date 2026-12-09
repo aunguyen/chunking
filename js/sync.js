@@ -49,7 +49,7 @@
         const f = out[day];
         if (!f) { out[day] = e; return; }
         const m = Object.assign({}, f);
-        ["tr", "ls", "graded", "scoreSum", "heard"].forEach(x => { m[x] = Math.max(e[x] || 0, f[x] || 0); });
+        ["tr", "ls", "graded", "scoreSum", "heard", "q"].forEach(x => { m[x] = Math.max(e[x] || 0, f[x] || 0); });
         m.c = Object.assign({}, f.c);
         Object.entries(e.c || {}).forEach(([id, ms]) => { m.c[id] = Math.max(ms, m.c[id] || 0); });
         if (e.p || f.p) m.p = Object.assign({}, f.p, e.p); // cụm đạt 100/100 trong ngày: gộp hai máy
@@ -58,6 +58,12 @@
       return out;
     },
     "stats:days": (a, b) => [...new Set([].concat(a || [], b || []))].sort(),
+    // Luyện nhanh: gộp theo từng cụm (id), bản sửa sau (u) thắng — kể cả bản đã xoá { id, del }
+    "quick": (a, b) => {
+      const by = new Map();
+      [].concat(b || [], a || []).forEach(q => { if (q && q.id && (!by.has(q.id) || (q.u || 0) > (by.get(q.id).u || 0))) by.set(q.id, q); });
+      return [...by.values()].sort((x, y) => (y.u || 0) - (x.u || 0));
+    },
     "stats:heard": (a, b) => Math.max(+a || 0, +b || 0)
   };
 

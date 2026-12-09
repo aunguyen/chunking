@@ -1234,3 +1234,111 @@ body.no-scroll { overflow: hidden; }
 .ed-parts summary .ic { width: 15px; height: 15px; }
 .ed-parts .hint { margin: 4px 0 0; font-size: .78rem; }
 .ed-sent textarea.ed-pt { margin-top: 6px; font-size: .88rem; }
+
+/* =========================================================
+   LUYỆN NHANH — tab cạnh tên bộ, danh sách cụm, màn lật thẻ
+   ========================================================= */
+.top-tabs { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.topbar .deck-btn.off { opacity: .55; filter: grayscale(.4); }
+.topbar .deck-btn.off:hover { opacity: 1; filter: none; }
+.qk-tab { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px 0 9px; border-radius: 13px;
+  border: 2px solid var(--line); background: var(--surface); box-shadow: 0 3px 0 var(--line); color: var(--text-2); font-weight: 900; font-size: .95rem; white-space: nowrap; }
+.qk-tab .ic { width: 18px; height: 18px; color: var(--orange); fill: var(--orange); stroke-width: 1.8; }
+.qk-tab b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--orange); color: #fff; font-size: .75rem; line-height: 20px; text-align: center; }
+.qk-tab:hover { background: var(--surface-2); color: var(--text); }
+.qk-tab.on { border-color: var(--gold); background: var(--gold-soft); box-shadow: 0 3px 0 var(--gold-dk); color: var(--gold-text); }
+@media (max-width: 420px) {
+  .qk-tab { padding: 0 9px 0 7px; font-size: .88rem; gap: 4px; }
+  .topbar .deck-btn { padding-right: 4px; }
+  .topbar .deck-chev { display: none; }
+}
+@media (max-width: 350px) { .qk-tab .qk-l { display: none; } }
+
+.sel-pop { flex-wrap: wrap; max-width: calc(100vw - 16px); }
+.sp-btn.qk { color: var(--gold); font-weight: 700; }
+.sp-btn .ic { width: 15px; height: 15px; }
+
+.qk-dlg h3 { display: flex; align-items: center; gap: 8px; }
+.qk-dlg h3 .ic, .qk-badge .ic, .qk-chip .ic, .qk-kicker .ic { color: var(--orange); fill: var(--orange); stroke-width: 1.6; }
+.qk-dlg .field { margin-top: 10px; }
+.qk-dlg input.err { border-color: var(--red); animation: shake .3s; }
+.qd-ctx { margin-top: 12px; display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: .85rem; color: var(--text-2); }
+.qd-ctx .lb { font-size: .7rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.qd-ctx .en { font-weight: 700; color: var(--text); }
+.qk-dlg .qd-del { margin-right: auto; }
+
+.qk-hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px; margin-bottom: 16px; border-radius: var(--radius);
+  border: 2px solid var(--gold); background: var(--gold-soft); box-shadow: 0 4px 0 var(--gold-dk); }
+.qk-badge { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--surface); box-shadow: 0 3px 0 var(--gold-dk); }
+.qk-badge .ic { width: 30px; height: 30px; }
+.qk-hero-tx { flex: 1; min-width: 180px; }
+.qk-hero h1 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+.qk-hero p { margin: 2px 0 0; color: var(--text-2); font-weight: 700; }
+.qk-hero .btn.big { flex: 1 1 100%; }
+.qk-how { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; border: 2px dashed var(--line-2); color: var(--text-2); line-height: 1.6; }
+.qk-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 8px; background: var(--ink); color: var(--gold); font-weight: 700; font-size: .85rem; }
+.qk-chip .ic { width: 14px; height: 14px; }
+.qk-add { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.qk-add input { flex: 1 1 160px; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); font-size: 1rem; font-weight: 700; }
+.qk-add input:focus { outline: 0; border-color: var(--accent-line); background: var(--surface); }
+.qk-add input.shake { animation: shake .3s; border-color: var(--red); }
+.qk-add .btn { height: 46px; }
+.qk-list { display: grid; gap: 8px; margin-bottom: 24px; }
+.qk-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; text-align: left; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--surface); box-shadow: 0 3px 0 var(--line); }
+.qk-row:hover { background: var(--surface-2); }
+.qr-main { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.qr-vi { font-weight: 800; }
+.qr-en { color: var(--text-2); font-weight: 700; font-size: .92rem; }
+.qk-row small { flex: none; font-size: .75rem; font-weight: 800; color: var(--muted); text-align: right; }
+.qk-row small.due { color: var(--orange); }
+.qk-row small.new { color: var(--blue-btn); }
+.qk-row.is-due { border-color: var(--gold); }
+
+.qk-prog { cursor: default; }
+.qk-combo { flex: none; display: inline-flex; align-items: center; gap: 3px; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qk-combo .ic { width: 20px; height: 20px; }
+.qk-combo.hot { color: var(--orange); }
+.qk-combo.hot .ic { fill: var(--orange); animation: qk-pop .3s; }
+@keyframes qk-pop { 50% { transform: scale(1.3); } }
+.qk-card { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 6px 0 18px; }
+.qk-kicker { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.qk-kicker .ic { width: 16px; height: 16px; }
+.qk-kicker .tag-review { margin-left: 4px; }
+.qk-vi { padding: 22px 18px; border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 4px 0 var(--line); font-size: 1.6rem; font-weight: 900; line-height: 1.3; text-align: center; }
+.qk-hints { display: grid; gap: 8px; }
+.qk-hints:empty { display: none; }
+.qk-in { width: 100%; height: 58px; padding: 0 16px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface-2); font-size: 1.25rem; font-weight: 800; transition: border-color .15s, background .15s; }
+.qk-in:focus { outline: 0; border-color: var(--accent-line); background: var(--surface); }
+.qk-in.shake { animation: shake .3s; border-color: var(--red); }
+.qk-card.ok .qk-in, .qk-card.typo .qk-in { border-color: var(--green); background: var(--good-soft); color: var(--good); }
+.qk-card.ok .qk-vi { border-color: var(--green); box-shadow: 0 4px 0 var(--green-dk); }
+.qk-card.bad .qk-vi { border-color: var(--red); box-shadow: 0 4px 0 var(--red-dk); }
+.qk-fb:empty { display: none; }
+.qk-ok { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--good-soft); color: var(--good); font-size: 1.1rem; font-weight: 800; }
+.qk-ok > .ic { flex: none; width: 22px; height: 22px; }
+.qk-ok .icon-btn { margin-left: auto; flex: none; }
+.qk-card.bad .fix-lines { background: var(--bad-soft); }
+.qk-again { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; color: var(--warn); }
+.qk-again .ic { width: 16px; height: 16px; }
+.qk-end { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 24px 0; }
+.qk-badge.big { width: 84px; height: 84px; border-radius: 26px; background: var(--gold-soft); box-shadow: 0 5px 0 var(--gold-dk); }
+.qk-badge.big .ic { width: 48px; height: 48px; }
+.qk-end h1 { margin: 4px 0 0; font-size: 1.9rem; font-weight: 900; }
+.qk-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.qk-stats .stat { border: 2px solid var(--line); box-shadow: var(--lift); border-radius: 16px; }
+.qk-stats .stat b { font-size: 1.5rem; font-weight: 900; }
+.qk-end .muted { max-width: 440px; font-size: .88rem; }
+/* Điện thoại: thanh trên chỉ còn 2 tab + tài khoản; 🔥 chuỗi ngày hiện trong thẻ Mục tiêu (🎯 vốn đã có ở đó) */
+.gc-streak { display: none; }
+@media (max-width: 480px) {
+  .topbar .tstat { display: none; }
+  .topbar { gap: 8px; }
+  .gc-head { justify-content: flex-start; align-items: center; }
+  .gc-head > * { white-space: nowrap; }
+  .gc-head > span:first-of-type { margin-left: auto; }
+  .gc-streak { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: 99px; background: var(--gold-soft); color: var(--orange) !important; font-weight: 900; white-space: nowrap; }
+  .gc-streak .ic { width: 15px; height: 15px; fill: var(--orange); }
+  .gc-streak.off { background: var(--surface-2); color: var(--muted) !important; }
+  .gc-streak.off .ic { fill: none; }
+}

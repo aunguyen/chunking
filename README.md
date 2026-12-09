@@ -147,6 +147,23 @@ Gặp một cụm hay trong đáp án, “Cách khác” hay câu nghe → **bô
 - **Lưu để thêm sau** — cụm được **in đậm** ở mọi câu có nó và vào danh sách **Cụm mới đang chờ** ở trang chủ (kèm câu gốc). Khi rảnh bấm **Thêm cụm** ở đó.
 - **Thêm cụm ngay** — mở trang Thêm cụm, điền sẵn cụm và câu gốc làm ngữ cảnh cho claude.ai.
 - Bôi đen trúng cụm đã có → thanh báo “Đã có cụm này” kèm nút mở.
+- **⚡ Luyện nhanh** — thêm đoạn vừa bôi đen vào tab Luyện nhanh (xem mục dưới).
+
+## Luyện nhanh
+
+Tab **⚡ Luyện nhanh** nằm cạnh tên bộ ở đầu trang chủ (số màu cam = số cụm đến hạn hôm nay). Dùng chung cho mọi bộ.
+
+- **Thêm cụm:** trong lúc học, **bôi đen** một đoạn tiếng Anh (đáp án, “Cách khác”, câu nghe, mảnh bậc thang) → bấm **⚡ Luyện nhanh** trên thanh nhỏ → gõ **nghĩa tiếng Việt** → Enter / **Lưu**. App tự điền nghĩa khi đoán được (cụm trùng một mảnh bậc thang hoặc cả câu) và lưu kèm câu gốc. Lưu xong vẫn ở lại trang đang học. Hoặc thêm tay ở trang Luyện nhanh (ô Tiếng Việt / Tiếng Anh).
+- **Trang Luyện nhanh:** nút **BẮT ĐẦU · N CỤM** (mỗi lượt tối đa 20 cụm đến hạn, xáo trộn), danh sách cụm — bấm để sửa / xoá. Hôm nay ôn xong thì có nút **Ôn sớm**.
+- **Màn lật thẻ:** hiện cụm tiếng Việt → gõ tiếng Anh → Enter.
+  - Đúng → nháy xanh, app đọc cụm, **tự sang thẻ sau** (gõ tiếp luôn cũng được); 🔥 đếm số thẻ đúng liên tiếp.
+  - Sai 1 chữ cái → vẫn tính đúng, hiện cách viết chuẩn, Enter để đi tiếp.
+  - Sai → hiện “Bạn viết / Đáp án”, gõ lại cho đúng mới đi tiếp; thẻ đó quay lại cuối lượt 1 lần.
+  - **💡 Gợi ý** tăng dần: câu gốc có chỗ trống → chữ cái đầu → đáp án.
+  - Chấm dễ: bỏ qua hoa/thường, dấu câu, viết tắt, Anh–Mỹ và **Từ tương đương**.
+- **Lịch ôn:** lần đầu gặp thẻ trong lượt mà đúng ngay (không gợi ý) → nghỉ **1 → 3 → 7 → 14 → 30 ngày**; sai hoặc có gợi ý → **mai** ôn lại. Luyện nhanh tính vào chuỗi ngày 🔥, không tính vào mục tiêu “cụm 100/100”.
+- Trên điện thoại, thanh trên chỉ còn 2 tab + tài khoản; 🔥 chuỗi ngày hiện ở thẻ **Mục tiêu hôm nay**.
+- Đồng bộ giữa các máy qua tài khoản (gộp theo từng cụm), có trong file sao lưu. Máy tính tạo sẵn giọng AI cho các cụm để iPhone nghe được.
 
 ## Tổng kết
 
