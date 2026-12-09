@@ -1184,3 +1184,53 @@ body.no-scroll { overflow: hidden; }
 .t-deck { font-size: .95em; }
 .empty a { color: var(--accent); font-weight: 700; }
 .sec-head > span { flex: none; white-space: nowrap; }
+
+/* =========================================================
+   BẬC THANG CHO CÂU KHÓ — gõ từng mảnh → xếp chữ; gợi ý tăng dần
+   ========================================================= */
+.lad-open { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+  border: 2px solid var(--line); background: var(--surface); color: var(--blue-btn); font-weight: 800; font-size: .85rem; box-shadow: 0 2px 0 var(--line); }
+.lad-open:hover { background: var(--accent-soft); }
+.lad-open .ic { width: 16px; height: 16px; }
+.lad-sub { margin: -6px 0 0; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .88rem; color: var(--blue-btn); }
+.lad-sub .ic { width: 17px; height: 17px; }
+
+.lad-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lad-parts li { display: grid; gap: 4px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; }
+.lad-parts .lp-vi { font-size: .88rem; font-weight: 700; color: var(--text-2); }
+.lad-parts .lp-en { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 800; line-height: 1.4; }
+.lad-parts .lp-en .icon-btn { margin-left: auto; flex: none; }
+.lad-parts li.done { border-color: var(--green); background: var(--good-soft); }
+.lad-parts li.done .lp-en { color: var(--good); }
+.lad-parts li.done .lp-en .ic { flex: none; width: 18px; height: 18px; stroke-width: 3; }
+.lad-parts li.cur { border-color: var(--accent-line); box-shadow: 0 3px 0 var(--accent-line); }
+.lad-parts li.todo { opacity: .55; }
+.lad-parts li.todo .lp-en { color: var(--muted); letter-spacing: .2em; font-size: .9rem; }
+.tr-q textarea.lad-in { min-height: 0; margin-top: 6px; padding: 10px 14px; font-size: 1.05rem; border-radius: 12px; }
+.lad-msg { min-height: 1.2em; font-size: .85rem; font-weight: 800; color: var(--warn); }
+.lad-msg:empty { display: none; }
+
+.bank-ans { min-height: 56px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 6px 2px 12px;
+  border-bottom: 2px solid var(--line); background: repeating-linear-gradient(transparent 0 49px, var(--line) 49px 51px); }
+.bank-ans.shake { animation: shake .3s; }
+.bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 6px; }
+.tile { padding: 8px 13px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 3px 0 var(--line);
+  font-size: 1.05rem; font-weight: 800; line-height: 1.2; transition: transform .08s; }
+.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.tile.chunk { background: var(--gold-soft); border-color: var(--gold); box-shadow: 0 3px 0 var(--gold-dk); color: var(--gold-text); }
+.tile.ok { border-color: var(--green); box-shadow: 0 3px 0 var(--green-dk); background: var(--good-soft); color: var(--good); }
+.bank .tile.used { visibility: visible; color: transparent; background: var(--surface-2); border-color: var(--surface-2); box-shadow: none; pointer-events: none; }
+
+.tr-hint { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border-radius: 14px; background: var(--gold-soft); border: 2px dashed var(--gold); }
+.tr-hint .lb { flex: none; font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-text); }
+.tr-hint .tx { flex: 1; min-width: 0; font-size: 1.05rem; font-weight: 800; line-height: 1.6; }
+.tr-hint .icon-btn { align-self: center; }
+.cloze .bl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: .06em; color: var(--gold-text); }
+.tr-hint.full { background: var(--accent-soft); border-color: var(--accent-line); }
+.tr-hint.full .lb { color: var(--blue-btn); }
+
+.ed-parts { margin-top: 6px; }
+.ed-parts summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--blue-btn); }
+.ed-parts summary .ic { width: 15px; height: 15px; }
+.ed-parts .hint { margin: 4px 0 0; font-size: .78rem; }
+.ed-sent textarea.ed-pt { margin-top: 6px; font-size: .88rem; }

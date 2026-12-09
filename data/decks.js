@@ -99,15 +99,19 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["Do you want this book or that one?", "Do you want to read this book or that one?", "Do you want to read this book or that book?"] },
 
       { level: "B2", vi: "Con muốn tắm trước hay ăn tối trước?",
-        en: ["Do you want to take a bath first or have dinner first?", "Do you want a bath first or dinner first?", "Do you want to have a bath first or eat dinner first?"] },
+        en: ["Do you want to take a bath first or have dinner first?", "Do you want a bath first or dinner first?", "Do you want to have a bath first or eat dinner first?"],
+        parts: [["Con muốn tắm trước", "Do you want to take a bath first"], ["hay ăn tối trước?", "or have dinner first?"]] },
       { level: "B2", vi: "Con muốn tự đánh răng hay để mẹ giúp?",
         en: ["Do you want to brush your teeth by yourself or do you want Mommy to help?", "Do you want to brush your teeth yourself, or should Mommy help you?"] },
       { level: "B2", vi: "Con muốn ra công viên hay ở nhà chơi xếp hình?",
-        en: ["Do you want to go to the park or stay home and play with your blocks?", "Do you want to go to the park or stay at home and play with blocks?"] },
+        en: ["Do you want to go to the park or stay home and play with your blocks?", "Do you want to go to the park or stay at home and play with blocks?"],
+        parts: [["Con muốn ra công viên", "Do you want to go to the park"], ["hay ở nhà", "or stay home"], ["chơi xếp hình?", "and play with your blocks?"]] },
       { level: "B2", vi: "Con muốn mẹ đọc truyện hay hát ru trước khi ngủ?",
-        en: ["Do you want Mommy to read a story or sing a lullaby before bed?", "Do you want me to read you a story or sing you a lullaby before bed?"] },
+        en: ["Do you want Mommy to read a story or sing a lullaby before bed?", "Do you want me to read you a story or sing you a lullaby before bed?"],
+        parts: [["Con muốn mẹ đọc truyện", "Do you want Mommy to read a story"], ["hay hát ru", "or sing a lullaby"], ["trước khi ngủ?", "before bed?"]] },
       { level: "B2", vi: "Con muốn mang gấu bông hay búp bê sang nhà bà?",
-        en: ["Do you want to bring your teddy bear or your doll to Grandma's house?", "Do you want to take your teddy bear or your doll to Grandma's?"] }
+        en: ["Do you want to bring your teddy bear or your doll to Grandma's house?", "Do you want to take your teddy bear or your doll to Grandma's?"],
+        parts: [["Con muốn mang gấu bông", "Do you want to bring your teddy bear"], ["hay búp bê", "or your doll"], ["sang nhà bà?", "to Grandma's house?"]] }
     ]
   },
 
@@ -133,7 +137,8 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Con mang cuốn sách màu đỏ lại đây cho mẹ nhé?",
         en: ["Can you bring the red book over here for Mommy?", "Can you bring the red book here for Mommy?"] },
       { level: "B2", vi: "Con ngồi yên cho mẹ buộc tóc nhé?",
-        en: ["Can you sit still for Mommy so I can tie your hair?", "Can you sit still for Mommy while I tie your hair?"] },
+        en: ["Can you sit still for Mommy so I can tie your hair?", "Can you sit still for Mommy while I tie your hair?"],
+        parts: [["Con ngồi yên nhé", "Can you sit still for Mommy"], ["cho mẹ buộc tóc", "so I can tie your hair?"]] },
       { level: "B2", vi: "Con cất giày lên kệ giúp mẹ được không?",
         en: ["Can you put your shoes on the shelf for Mommy?", "Can you put your shoes on the rack for Mommy?"] },
       { level: "B2", vi: "Con hát bài hát học ở lớp cho mẹ nghe được không?",
@@ -346,13 +351,16 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Ở vị trí hiện tại, tôi chịu trách nhiệm toàn bộ quy trình tuyển dụng, từ đăng tin đến phỏng vấn.",
         en: ["In my current role, I'm responsible for the whole recruitment process, from posting jobs to interviewing.", "In my current position, I am responsible for the entire recruitment process, from job posting to interviews."] },
       { level: "B2", vi: "Ở vai trò trưởng phòng, tôi sẽ chịu trách nhiệm xây dựng chính sách nhân sự và đảm bảo tuân thủ luật lao động.",
-        en: ["As the manager, I would be responsible for building HR policies and making sure we comply with labor law.", "As head of the department, I would be responsible for developing HR policies and ensuring compliance with labor law."] },
+        en: ["As the manager, I would be responsible for building HR policies and making sure we comply with labor law.", "As head of the department, I would be responsible for developing HR policies and ensuring compliance with labor law."],
+        parts: [["Ở vai trò trưởng phòng", "As the manager,"], ["tôi sẽ chịu trách nhiệm xây dựng chính sách nhân sự", "I would be responsible for building HR policies"], ["và đảm bảo tuân thủ luật lao động", "and making sure we comply with labor law."]] },
       { level: "B2", vi: "Tôi cũng chịu trách nhiệm quản lý ngân sách hành chính hằng năm khoảng hai tỷ đồng.",
-        en: ["I'm also responsible for managing an annual admin budget of about two billion dong.", "I am also responsible for managing the annual administrative budget of around two billion VND."] },
+        en: ["I'm also responsible for managing an annual admin budget of about two billion dong.", "I am also responsible for managing the annual administrative budget of around two billion VND."],
+        parts: [["Tôi cũng chịu trách nhiệm", "I'm also responsible for"], ["quản lý ngân sách hành chính hằng năm", "managing an annual admin budget"], ["khoảng hai tỷ đồng", "of about two billion dong"]] },
       { level: "B2", vi: "Mỗi trưởng bộ phận chịu trách nhiệm đánh giá hiệu quả công việc của nhóm mình.",
         en: ["Each department head is responsible for evaluating their team's performance.", "Every department head is responsible for evaluating the performance of their team."] },
       { level: "B2", vi: "Tôi từng chịu trách nhiệm điều phối việc chuyển văn phòng cho hơn 150 nhân viên.",
-        en: ["I was responsible for coordinating the office move for more than 150 employees.", "I was once responsible for coordinating an office relocation for over 150 employees."] }
+        en: ["I was responsible for coordinating the office move for more than 150 employees.", "I was once responsible for coordinating an office relocation for over 150 employees."],
+        parts: [["Tôi từng chịu trách nhiệm", "I was responsible for"], ["điều phối việc chuyển văn phòng", "coordinating the office move"], ["cho hơn 150 nhân viên", "for more than 150 employees"]] }
     ]
   },
 
@@ -380,7 +388,8 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Tôi có 6 năm kinh nghiệm về hành chính, bao gồm quản lý cơ sở vật chất và làm việc với nhà cung cấp.",
         en: ["I have six years of experience in administration, including facility management and working with suppliers.", "I have 6 years of experience in administration, including managing facilities and working with vendors."] },
       { level: "B2", vi: "Chúng tôi đang tìm một người có ít nhất 7 năm kinh nghiệm về hành chính – nhân sự.",
-        en: ["We are looking for someone with at least seven years of experience in HR and administration.", "We're looking for someone with at least 7 years of experience in HR and admin."] },
+        en: ["We are looking for someone with at least seven years of experience in HR and administration.", "We're looking for someone with at least 7 years of experience in HR and admin."],
+        parts: [["Chúng tôi đang tìm một người", "We are looking for someone"], ["có ít nhất 7 năm kinh nghiệm về hành chính – nhân sự", "with at least seven years of experience in HR and administration"]] },
       { level: "B2", vi: "Tuy chỉ có 2 năm kinh nghiệm về đào tạo, tôi đã xây dựng được chương trình hội nhập cho cả công ty.",
         en: ["Although I only have two years of experience in training, I built an onboarding program for the whole company.", "Even though I only have 2 years of experience in training, I developed an onboarding program for the entire company."] }
     ]
@@ -404,13 +413,17 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["One of my strengths is staying calm under pressure.", "One of my strengths is keeping calm under pressure."] },
 
       { level: "B2", vi: "Một điểm mạnh của tôi là xây dựng sự tin tưởng với nhân viên ở mọi cấp.",
-        en: ["One of my strengths is building trust with employees at all levels.", "One of my strengths is building trust with employees at every level."] },
+        en: ["One of my strengths is building trust with employees at all levels.", "One of my strengths is building trust with employees at every level."],
+        parts: [["Một điểm mạnh của tôi là", "One of my strengths is"], ["xây dựng sự tin tưởng với nhân viên", "building trust with employees"], ["ở mọi cấp", "at all levels"]] },
       { level: "B2", vi: "Tôi nghĩ một điểm mạnh của tôi là biến chính sách phức tạp thành quy trình đơn giản, dễ hiểu.",
-        en: ["I think one of my strengths is turning complex policies into simple, easy-to-understand processes.", "I think one of my strengths is turning complicated policies into simple processes that are easy to understand."] },
+        en: ["I think one of my strengths is turning complex policies into simple, easy-to-understand processes.", "I think one of my strengths is turning complicated policies into simple processes that are easy to understand."],
+        parts: [["Tôi nghĩ một điểm mạnh của tôi là", "I think one of my strengths is"], ["biến chính sách phức tạp", "turning complex policies"], ["thành quy trình đơn giản, dễ hiểu", "into simple, easy-to-understand processes"]] },
       { level: "B2", vi: "Một điểm mạnh của tôi là cân bằng giữa lợi ích của công ty và quyền lợi của nhân viên.",
-        en: ["One of my strengths is balancing the interests of the company and the employees.", "One of my strengths is balancing the company's interests with the employees' interests."] },
+        en: ["One of my strengths is balancing the interests of the company and the employees.", "One of my strengths is balancing the company's interests with the employees' interests."],
+        parts: [["Một điểm mạnh của tôi là", "One of my strengths is"], ["cân bằng giữa lợi ích", "balancing the interests"], ["của công ty và quyền lợi của nhân viên", "of the company and the employees"]] },
       { level: "B2", vi: "Quản lý cũ của tôi thường nói một điểm mạnh của tôi là luôn hoàn thành việc đúng hạn.",
-        en: ["My former manager often said that one of my strengths was always meeting deadlines.", "My previous manager used to say that one of my strengths was always finishing work on time."] },
+        en: ["My former manager often said that one of my strengths was always meeting deadlines.", "My previous manager used to say that one of my strengths was always finishing work on time."],
+        parts: [["Quản lý cũ của tôi thường nói", "My former manager often said that"], ["một điểm mạnh của tôi là", "one of my strengths was"], ["luôn hoàn thành việc đúng hạn", "always meeting deadlines"]] },
       { level: "B2", vi: "Một điểm mạnh của tôi là dùng dữ liệu để ra quyết định về nhân sự.",
         en: ["One of my strengths is using data to make HR decisions.", "One of my strengths is making HR decisions based on data."] }
     ]
@@ -434,11 +447,13 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["Have you ever led a team of more than ten people?", "Have you ever led a team of over 10 people?"] },
 
       { level: "B2", vi: "Ở công ty hiện tại, tôi quản lý một nhóm 6 người phụ trách cả nhân sự lẫn hành chính.",
-        en: ["At my current company, I lead a team of six people who handle both HR and admin.", "At my current company, I lead a team of 6 people covering both HR and administration."] },
+        en: ["At my current company, I lead a team of six people who handle both HR and admin.", "At my current company, I lead a team of 6 people covering both HR and administration."],
+        parts: [["Ở công ty hiện tại", "At my current company,"], ["tôi quản lý một nhóm 6 người", "I lead a team of six people"], ["phụ trách cả nhân sự lẫn hành chính", "who handle both HR and admin."]] },
       { level: "B2", vi: "Khi quản lý một nhóm gồm nhiều thế hệ, tôi luôn điều chỉnh cách giao tiếp cho phù hợp với từng người.",
         en: ["When leading a team of people from different generations, I always adapt my communication to each person.", "When I lead a team of people from different generations, I always adjust the way I communicate to suit each person."] },
       { level: "B2", vi: "Tôi từng quản lý một nhóm 12 người trong dự án chuẩn hoá quy trình hành chính.",
-        en: ["I once led a team of twelve people on a project to standardize administrative processes.", "I once led a team of 12 people on a project to standardize admin processes."] },
+        en: ["I once led a team of twelve people on a project to standardize administrative processes.", "I once led a team of 12 people on a project to standardize admin processes."],
+        parts: [["Tôi từng quản lý một nhóm 12 người", "I once led a team of twelve people"], ["trong dự án", "on a project"], ["chuẩn hoá quy trình hành chính", "to standardize administrative processes"]] },
       { level: "B2", vi: "Nếu được nhận, tôi sẽ quản lý một nhóm 7 người, nên tôi muốn hiểu rõ thế mạnh của từng thành viên.",
         en: ["If I get the job, I will lead a team of seven people, so I want to understand each member's strengths.", "If I'm hired, I'll lead a team of 7 people, so I'd like to understand the strengths of each team member."] },
       { level: "B2", vi: "Tôi chưa từng quản lý một nhóm hơn 10 người, nhưng tôi đã kèm cặp rất nhiều nhân viên mới.",
@@ -468,7 +483,8 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Để giảm tỷ lệ nghỉ việc, tôi phối hợp chặt chẽ với quản lý các bộ phận để tìm ra nguyên nhân.",
         en: ["To reduce turnover, I work closely with department managers to find the causes.", "To reduce staff turnover, I worked closely with department managers to find out the causes."] },
       { level: "B2", vi: "Trưởng phòng hành chính – nhân sự cần phối hợp chặt chẽ với ban giám đốc để thực hiện chiến lược công ty.",
-        en: ["The HR and Admin Manager needs to work closely with senior management to carry out the company's strategy.", "An HR and Admin Manager needs to work closely with the board of directors to implement the company strategy."] },
+        en: ["The HR and Admin Manager needs to work closely with senior management to carry out the company's strategy.", "An HR and Admin Manager needs to work closely with the board of directors to implement the company strategy."],
+        parts: [["Trưởng phòng hành chính – nhân sự", "The HR and Admin Manager"], ["cần phối hợp chặt chẽ với ban giám đốc", "needs to work closely with senior management"], ["để thực hiện chiến lược công ty", "to carry out the company's strategy."]] },
       { level: "B2", vi: "Trong đợt tái cấu trúc, tôi phối hợp chặt chẽ với bộ phận pháp chế để đảm bảo mọi việc đúng luật.",
         en: ["During the restructuring, I worked closely with the legal team to make sure everything followed the law.", "During the restructuring, I worked closely with the legal department to ensure everything was legal."] },
       { level: "B2", vi: "Tôi phối hợp chặt chẽ với lễ tân và bảo vệ để văn phòng luôn an toàn, sạch sẽ.",
@@ -494,7 +510,8 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["We make sure new employees have a computer on their first day.", "We make sure that new employees have a computer on their first day.", "We make sure new staff have a laptop on their first day."] },
 
       { level: "B2", vi: "Trước khi ban hành quy định mới, tôi luôn đảm bảo nó được giải thích rõ cho toàn bộ nhân viên.",
-        en: ["Before introducing a new policy, I always make sure it is clearly explained to all employees.", "Before issuing a new regulation, I always make sure that it's clearly explained to every employee."] },
+        en: ["Before introducing a new policy, I always make sure it is clearly explained to all employees.", "Before issuing a new regulation, I always make sure that it's clearly explained to every employee."],
+        parts: [["Trước khi ban hành quy định mới", "Before introducing a new policy,"], ["tôi luôn đảm bảo nó được giải thích rõ", "I always make sure it is clearly explained"], ["cho toàn bộ nhân viên", "to all employees."]] },
       { level: "B2", vi: "Tôi đảm bảo mọi hợp đồng lao động đều được ký và lưu trữ đúng quy định.",
         en: ["I make sure all employment contracts are signed and stored properly.", "I make sure that all labor contracts are signed and filed according to regulations."] },
       { level: "B2", vi: "Để đảm bảo quy trình tuyển dụng công bằng, chúng tôi dùng cùng một bộ câu hỏi cho mọi ứng viên.",
@@ -502,7 +519,8 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Khi cắt giảm chi phí, tôi đảm bảo chất lượng dịch vụ cho nhân viên không bị ảnh hưởng.",
         en: ["When cutting costs, I make sure the quality of services for employees isn't affected.", "When reducing costs, I make sure that the quality of employee services is not affected."] },
       { level: "B2", vi: "Tôi lên kế hoạch kỹ để đảm bảo việc chuyển văn phòng không làm gián đoạn công việc.",
-        en: ["I planned carefully to make sure the office move didn't disrupt our work.", "I plan carefully to make sure the office move doesn't disrupt work.", "I planned everything carefully to make sure that the office relocation did not interrupt work."] }
+        en: ["I planned carefully to make sure the office move didn't disrupt our work.", "I plan carefully to make sure the office move doesn't disrupt work.", "I planned everything carefully to make sure that the office relocation did not interrupt work."],
+        parts: [["Tôi lên kế hoạch kỹ", "I planned carefully"], ["để đảm bảo việc chuyển văn phòng", "to make sure the office move"], ["không làm gián đoạn công việc", "didn't disrupt our work"]] }
     ]
   },
 
@@ -526,13 +544,16 @@ window.CHUNKS = (window.CHUNKS || []).concat([
       { level: "B2", vi: "Khi xử lý mâu thuẫn trong nhóm, tôi luôn lắng nghe cả hai bên trước.",
         en: ["When dealing with conflicts in the team, I always listen to both sides first.", "When I deal with team conflicts, I always listen to both sides first."] },
       { level: "B2", vi: "Tôi từng phải xử lý một trường hợp nhân viên vi phạm nội quy nghiêm trọng.",
-        en: ["I once had to deal with an employee who seriously broke the company rules.", "I once had to deal with a serious case of an employee breaking company rules."] },
+        en: ["I once had to deal with an employee who seriously broke the company rules.", "I once had to deal with a serious case of an employee breaking company rules."],
+        parts: [["Tôi từng phải xử lý một trường hợp nhân viên", "I once had to deal with an employee"], ["vi phạm nội quy nghiêm trọng", "who seriously broke the company rules"]] },
       { level: "B2", vi: "Trưởng phòng nhân sự phải biết cách xử lý những cuộc trò chuyện khó khăn, như thông báo cho nghỉ việc.",
-        en: ["An HR manager must know how to deal with difficult conversations, such as letting someone go.", "An HR manager has to know how to deal with difficult conversations, like letting someone go."] },
+        en: ["An HR manager must know how to deal with difficult conversations, such as letting someone go.", "An HR manager has to know how to deal with difficult conversations, like letting someone go."],
+        parts: [["Trưởng phòng nhân sự phải biết cách", "An HR manager must know how"], ["xử lý những cuộc trò chuyện khó khăn", "to deal with difficult conversations,"], ["như thông báo cho nghỉ việc", "such as letting someone go."]] },
       { level: "B2", vi: "Tôi xử lý các yêu cầu hành chính, từ đặt phòng họp đến mua văn phòng phẩm.",
         en: ["I deal with administrative requests, from booking meeting rooms to buying office supplies.", "I deal with admin requests, from booking meeting rooms to purchasing stationery."] },
       { level: "B2", vi: "Cách tốt nhất để xử lý áp lực là chia nhỏ công việc và ưu tiên việc quan trọng.",
-        en: ["The best way to deal with pressure is to break the work down and prioritize the important tasks.", "The best way to deal with pressure is to break work into smaller tasks and prioritize the important ones."] }
+        en: ["The best way to deal with pressure is to break the work down and prioritize the important tasks.", "The best way to deal with pressure is to break work into smaller tasks and prioritize the important ones."],
+        parts: [["Cách tốt nhất để xử lý áp lực", "The best way to deal with pressure"], ["là chia nhỏ công việc", "is to break the work down"], ["và ưu tiên việc quan trọng", "and prioritize the important tasks"]] }
     ]
   },
 
@@ -554,13 +575,17 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["My team came up with an employee engagement program.", "Our team came up with an employee engagement program."] },
 
       { level: "B2", vi: "Để giữ chân nhân tài, tôi đã đề xuất chế độ làm việc linh hoạt và lộ trình thăng tiến rõ ràng.",
-        en: ["To retain talent, I came up with flexible working arrangements and clear career paths.", "To keep good employees, I came up with flexible working hours and a clear career path."] },
+        en: ["To retain talent, I came up with flexible working arrangements and clear career paths.", "To keep good employees, I came up with flexible working hours and a clear career path."],
+        parts: [["Để giữ chân nhân tài", "To retain talent,"], ["tôi đã đề xuất chế độ làm việc linh hoạt", "I came up with flexible working arrangements"], ["và lộ trình thăng tiến rõ ràng", "and clear career paths."]] },
       { level: "B2", vi: "Khi ngân sách bị cắt giảm, chúng tôi phải nghĩ ra cách tổ chức sự kiện tiết kiệm hơn.",
-        en: ["When the budget was cut, we had to come up with cheaper ways to organize events.", "When our budget was cut, we had to come up with a cheaper way to organize events."] },
+        en: ["When the budget was cut, we had to come up with cheaper ways to organize events.", "When our budget was cut, we had to come up with a cheaper way to organize events."],
+        parts: [["Khi ngân sách bị cắt giảm", "When the budget was cut,"], ["chúng tôi phải nghĩ ra cách tiết kiệm hơn", "we had to come up with cheaper ways"], ["để tổ chức sự kiện", "to organize events."]] },
       { level: "B2", vi: "Tôi đã đề xuất một kế hoạch giúp tiết kiệm 15% chi phí văn phòng phẩm mỗi năm.",
-        en: ["I came up with a plan to save 15% on office supplies every year.", "I came up with a plan that saves 15% on stationery costs each year."] },
+        en: ["I came up with a plan to save 15% on office supplies every year.", "I came up with a plan that saves 15% on stationery costs each year."],
+        parts: [["Tôi đã đề xuất một kế hoạch", "I came up with a plan"], ["giúp tiết kiệm 15% chi phí văn phòng phẩm", "to save 15% on office supplies"], ["mỗi năm", "every year"]] },
       { level: "B2", vi: "Nếu được nhận, trong ba tháng đầu tôi sẽ đề xuất một kế hoạch cải thiện trải nghiệm của nhân viên.",
-        en: ["If I get the job, I will come up with a plan to improve the employee experience in the first three months.", "If I'm hired, I'll come up with a plan to improve the employee experience within the first three months."] },
+        en: ["If I get the job, I will come up with a plan to improve the employee experience in the first three months.", "If I'm hired, I'll come up with a plan to improve the employee experience within the first three months."],
+        parts: [["Nếu được nhận", "If I get the job,"], ["tôi sẽ đề xuất một kế hoạch", "I will come up with a plan"], ["cải thiện trải nghiệm của nhân viên", "to improve the employee experience"], ["trong ba tháng đầu", "in the first three months."]] },
       { level: "B2", vi: "Thay vì chỉ ra vấn đề, tôi khuyến khích nhân viên tự nghĩ ra giải pháp.",
         en: ["Instead of just pointing out problems, I encourage employees to come up with their own solutions.", "Rather than just pointing out problems, I encourage staff to come up with solutions themselves."] }
     ]
@@ -615,15 +640,20 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["There was a time when I had to give a presentation to the whole company.", "There was a time when I had to present in front of the whole company."] },
 
       { level: "B2", vi: "Có lần tôi phải giải quyết mâu thuẫn giữa hai trưởng bộ phận, và tôi đã gặp riêng từng người trước.",
-        en: ["There was a time when I had to resolve a conflict between two department heads, and I met each of them separately first.", "There was a time when I had to resolve a conflict between two department heads, so I talked to each of them separately first."] },
+        en: ["There was a time when I had to resolve a conflict between two department heads, and I met each of them separately first.", "There was a time when I had to resolve a conflict between two department heads, so I talked to each of them separately first."],
+        parts: [["Có lần", "There was a time when"], ["tôi phải giải quyết mâu thuẫn", "I had to resolve a conflict"], ["giữa hai trưởng bộ phận", "between two department heads,"], ["và tôi đã gặp riêng từng người trước", "and I met each of them separately first."]] },
       { level: "B2", vi: "Có lần công ty phải cắt giảm 10% nhân sự, và tôi phụ trách thông báo cho từng nhân viên.",
-        en: ["There was a time when the company had to cut 10% of its staff, and I was responsible for informing each employee.", "There was a time when the company had to lay off 10% of its employees, and I was responsible for telling each person."] },
+        en: ["There was a time when the company had to cut 10% of its staff, and I was responsible for informing each employee.", "There was a time when the company had to lay off 10% of its employees, and I was responsible for telling each person."],
+        parts: [["Có lần", "There was a time when"], ["công ty phải cắt giảm 10% nhân sự", "the company had to cut 10% of its staff,"], ["và tôi phụ trách thông báo cho từng nhân viên", "and I was responsible for informing each employee."]] },
       { level: "B2", vi: "Có lần chúng tôi chỉ có hai tuần để chuyển văn phòng, nên tôi đã lập kế hoạch chi tiết cho từng ngày.",
-        en: ["There was a time when we only had two weeks to move offices, so I made a detailed plan for each day.", "There was a time when we had only two weeks to relocate the office, so I made a detailed plan for every day."] },
+        en: ["There was a time when we only had two weeks to move offices, so I made a detailed plan for each day.", "There was a time when we had only two weeks to relocate the office, so I made a detailed plan for every day."],
+        parts: [["Có lần", "There was a time when"], ["chúng tôi chỉ có hai tuần để chuyển văn phòng", "we only had two weeks to move offices,"], ["nên tôi đã lập kế hoạch chi tiết cho từng ngày", "so I made a detailed plan for each day."]] },
       { level: "B2", vi: "Có lần một nhân viên giỏi muốn nghỉ việc, và tôi đã thuyết phục được cô ấy ở lại bằng một lộ trình phát triển rõ ràng.",
-        en: ["There was a time when a top employee wanted to quit, and I convinced her to stay with a clear development plan.", "There was a time when one of our best employees wanted to leave, and I persuaded her to stay by offering a clear career path."] },
+        en: ["There was a time when a top employee wanted to quit, and I convinced her to stay with a clear development plan.", "There was a time when one of our best employees wanted to leave, and I persuaded her to stay by offering a clear career path."],
+        parts: [["Có lần", "There was a time when"], ["một nhân viên giỏi muốn nghỉ việc", "a top employee wanted to quit,"], ["và tôi đã thuyết phục được cô ấy ở lại", "and I convinced her to stay"], ["bằng một lộ trình phát triển rõ ràng", "with a clear development plan."]] },
       { level: "B2", vi: "Có lần tôi phải triển khai một chính sách mới mà nhiều người phản đối, nên tôi tổ chức các buổi đối thoại để lắng nghe họ.",
-        en: ["There was a time when I had to roll out a new policy that many people opposed, so I organized open discussions to listen to them.", "There was a time when I had to introduce a new policy that a lot of people disagreed with, so I held open discussions to hear their concerns."] }
+        en: ["There was a time when I had to roll out a new policy that many people opposed, so I organized open discussions to listen to them.", "There was a time when I had to introduce a new policy that a lot of people disagreed with, so I held open discussions to hear their concerns."],
+        parts: [["Có lần", "There was a time when"], ["tôi phải triển khai một chính sách mới", "I had to roll out a new policy"], ["mà nhiều người phản đối", "that many people opposed,"], ["nên tôi tổ chức các buổi đối thoại để lắng nghe họ", "so I organized open discussions to listen to them."]] }
     ]
   },
 
@@ -645,13 +675,16 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["If I were given more time, I would do a better job.", "If I were given more time, I would do better."] },
 
       { level: "B2", vi: "Nếu được nhận vị trí này, việc đầu tiên tôi làm là tìm hiểu văn hoá công ty và những khó khăn hiện tại của phòng.",
-        en: ["If I were given this position, the first thing I would do is learn about the company culture and the department's current challenges.", "If I were given this position, the first thing I'd do is learn about the company culture and the current challenges of the department."] },
+        en: ["If I were given this position, the first thing I would do is learn about the company culture and the department's current challenges.", "If I were given this position, the first thing I'd do is learn about the company culture and the current challenges of the department."],
+        parts: [["Nếu được nhận vị trí này", "If I were given this position,"], ["việc đầu tiên tôi làm là", "the first thing I would do is"], ["tìm hiểu văn hoá công ty", "learn about the company culture"], ["và những khó khăn hiện tại của phòng", "and the department's current challenges."]] },
       { level: "B2", vi: "Nếu được giao quản lý ngân sách hành chính, tôi sẽ rà soát lại tất cả hợp đồng với nhà cung cấp.",
         en: ["If I were given the admin budget to manage, I would review all our supplier contracts.", "If I were given responsibility for the administrative budget, I would review all supplier contracts."] },
       { level: "B2", vi: "Nếu có cơ hội, tôi sẽ xây dựng một chương trình đào tạo kỹ năng quản lý cho các trưởng nhóm.",
-        en: ["If I were given the opportunity, I would build a management training program for team leaders.", "If I were given the chance, I would develop a management training program for team leaders."] },
+        en: ["If I were given the opportunity, I would build a management training program for team leaders.", "If I were given the chance, I would develop a management training program for team leaders."],
+        parts: [["Nếu có cơ hội", "If I were given the opportunity"], ["tôi sẽ xây dựng một chương trình đào tạo kỹ năng quản lý", "I would build a management training program"], ["cho các trưởng nhóm", "for team leaders"]] },
       { level: "B2", vi: "Nếu được nhận, trong 90 ngày đầu tôi sẽ tập trung lắng nghe trước khi đề xuất thay đổi.",
-        en: ["If I were given the job, I would focus on listening in the first 90 days before suggesting any changes.", "If I were given the position, I would spend the first 90 days listening before proposing any changes."] },
+        en: ["If I were given the job, I would focus on listening in the first 90 days before suggesting any changes.", "If I were given the position, I would spend the first 90 days listening before proposing any changes."],
+        parts: [["Nếu được nhận", "If I were given the job,"], ["tôi sẽ tập trung lắng nghe", "I would focus on listening"], ["trong 90 ngày đầu", "in the first 90 days"], ["trước khi đề xuất thay đổi", "before suggesting any changes."]] },
       { level: "B2", vi: "Nếu được bổ sung thêm người, tôi sẽ chia nhóm thành hai mảng: nhân sự và hành chính.",
         en: ["If I were given more staff, I would divide the team into two areas: HR and administration.", "If I were given more people, I would split the team into two areas: HR and admin."] }
     ]
@@ -675,15 +708,20 @@ window.CHUNKS = (window.CHUNKS || []).concat([
         en: ["I'm looking for an opportunity to use my experience.", "I'm looking for an opportunity to apply my experience."] },
 
       { level: "B2", vi: "Sau 8 năm làm nhân sự, tôi đang tìm cơ hội để đảm nhận vai trò quản lý cả hành chính lẫn nhân sự.",
-        en: ["After eight years in HR, I'm looking for an opportunity to take on a role managing both HR and admin.", "After 8 years in HR, I'm looking for an opportunity to take on a management role covering both HR and administration."] },
+        en: ["After eight years in HR, I'm looking for an opportunity to take on a role managing both HR and admin.", "After 8 years in HR, I'm looking for an opportunity to take on a management role covering both HR and administration."],
+        parts: [["Sau 8 năm làm nhân sự", "After eight years in HR,"], ["tôi đang tìm cơ hội để đảm nhận", "I'm looking for an opportunity to take on"], ["vai trò quản lý cả hành chính lẫn nhân sự", "a role managing both HR and admin."]] },
       { level: "B2", vi: "Tôi đang tìm cơ hội để áp dụng những gì đã học vào một môi trường năng động hơn.",
-        en: ["I'm looking for an opportunity to apply what I've learned in a more dynamic environment.", "I'm looking for an opportunity to apply what I have learned in a more dynamic environment."] },
+        en: ["I'm looking for an opportunity to apply what I've learned in a more dynamic environment.", "I'm looking for an opportunity to apply what I have learned in a more dynamic environment."],
+        parts: [["Tôi đang tìm cơ hội để áp dụng", "I'm looking for an opportunity to apply"], ["những gì đã học", "what I've learned"], ["vào một môi trường năng động hơn", "in a more dynamic environment"]] },
       { level: "B2", vi: "Tôi rời công ty cũ vì tôi đang tìm cơ hội để đóng góp ở cấp chiến lược.",
-        en: ["I left my previous company because I was looking for an opportunity to contribute at a strategic level.", "I left my old company because I was looking for an opportunity to contribute at a more strategic level."] },
+        en: ["I left my previous company because I was looking for an opportunity to contribute at a strategic level.", "I left my old company because I was looking for an opportunity to contribute at a more strategic level."],
+        parts: [["Tôi rời công ty cũ", "I left my previous company"], ["vì tôi đang tìm cơ hội để đóng góp", "because I was looking for an opportunity to contribute"], ["ở cấp chiến lược", "at a strategic level."]] },
       { level: "B2", vi: "Tôi đang tìm cơ hội để xây dựng văn hoá doanh nghiệp từ đầu.",
-        en: ["I'm looking for an opportunity to build a company culture from the ground up.", "I'm looking for an opportunity to build company culture from scratch."] },
+        en: ["I'm looking for an opportunity to build a company culture from the ground up.", "I'm looking for an opportunity to build company culture from scratch."],
+        parts: [["Tôi đang tìm cơ hội để xây dựng", "I'm looking for an opportunity to build"], ["văn hoá doanh nghiệp", "a company culture"], ["từ đầu", "from the ground up"]] },
       { level: "B2", vi: "Tôi ứng tuyển vị trí này vì tôi đang tìm cơ hội để gắn bó lâu dài với một công ty có giá trị rõ ràng.",
-        en: ["I applied for this position because I'm looking for an opportunity to stay long-term at a company with clear values.", "I'm applying for this position because I'm looking for an opportunity to commit long-term to a company with clear values."] }
+        en: ["I applied for this position because I'm looking for an opportunity to stay long-term at a company with clear values.", "I'm applying for this position because I'm looking for an opportunity to commit long-term to a company with clear values."],
+        parts: [["Tôi ứng tuyển vị trí này", "I applied for this position"], ["vì tôi đang tìm cơ hội để gắn bó lâu dài", "because I'm looking for an opportunity to stay long-term"], ["với một công ty có giá trị rõ ràng", "at a company with clear values."]] }
     ]
   }
 ]);

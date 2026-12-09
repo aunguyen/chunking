@@ -64,7 +64,8 @@
     dots: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.3 1 2.1V16h6v-.4c0-.8.4-1.5 1-2.1A6 6 0 0 0 12 3z"/>',
-    wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'
+    wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+    ladder: '<path d="M7 3v18M17 3v18M7 7.5h10M7 12h10M7 16.5h10"/>'
   };
   const icon = (name, cls = "") =>
     `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -584,7 +585,8 @@
       hist: Array.from({ length: N }, (_, i) => { const h = at(saved.hist, i, []); return Array.isArray(h) ? h : []; }), // điểm từng lần làm
       due: Array.from({ length: N }, (_, i) => at(saved.due, i, null)),        // ngày câu quay lại để ôn (YYYY-MM-DD)
       review: Array.from({ length: N }, (_, i) => !!at(saved.review, i, false)), // câu đang được ôn lại
-      lvl: Array.from({ length: N }, (_, i) => +at(saved.lvl, i, 0) || 0)          // bậc ôn: số lần đã qua (đúng ngay lần đầu)
+      lvl: Array.from({ length: N }, (_, i) => +at(saved.lvl, i, 0) || 0),         // bậc ôn: số lần đã qua (đúng ngay lần đầu)
+      help: Array.from({ length: N }, (_, i) => !!at(saved.help, i, false))       // lượt này có dùng bậc thang / gợi ý → không tính "đúng ngay"
     };
     // Đến hạn ôn → câu trở lại như câu mới, phải dịch lại
     const t = today();
@@ -592,9 +594,9 @@
     for (let i = 0; i < N; i++) {
       if (!st.due[i] || st.due[i] > t) continue;
       // Lượt vừa rồi đúng ngay lần đầu → lên 1 bậc; phải làm lại mới đúng → lần sau nghỉ ngắn hơn 1 bậc
-      const pass = st.hist[i][0] === 10 && !st.overrides[i];
+      const pass = st.hist[i][0] === 10 && !st.overrides[i] && !st.help[i];
       st.lvl[i] = pass ? st.lvl[i] + 1 : Math.max(st.lvl[i] - 2, 0);
-      st.gradedText[i] = null; st.answers[i] = ""; st.overrides[i] = false; st.hist[i] = [];
+      st.gradedText[i] = null; st.answers[i] = ""; st.overrides[i] = false; st.hist[i] = []; st.help[i] = false;
       st.due[i] = null; st.review[i] = true;
       changed = true;
     }
@@ -621,7 +623,7 @@
     const graded = tr.gradedText.filter(x => x !== null).length;
     const dueCount = tr.review.filter((r, i) => r && tr.gradedText[i] === null).length;
     const t = today();
-    const allResting = tr.due.length > 0 && tr.due.every((d, i) => d && d > t && tr.hist[i][0] === 10);
+    const allResting = tr.due.length > 0 && tr.due.every((d, i) => d && d > t && tr.hist[i][0] === 10 && !tr.help[i]);
     const restUntil = allResting ? tr.due.slice().sort()[0] : null;
     // Số câu dịch đã xong (chế độ "Luyện đến khi đúng": phải đạt 10/10; câu đang nghỉ cũng tính)
     const strict = store.get("strict", true);
@@ -1092,9 +1094,9 @@
     const scoreOf = i => (strict ? tries(i)[0] || 0 : lastScore(i)); // chế độ chặt: tính điểm lần đầu
     const isStale = i => isGraded(i) && st.answers[i].trim() !== st.gradedText[i];
     // Đúng ngay lần đầu → nghỉ theo bậc 2 → 4 → 8 → 15 → 30 ngày (mờ đi, bỏ qua); phải làm lại mới đúng → hôm sau quay lại
-    const resting = i => !!st.due[i] && st.due[i] > today() && tries(i)[0] === 10;
+    const resting = i => !!st.due[i] && st.due[i] > today() && tries(i)[0] === 10 && !st.help[i];
     const setDue = i => {
-      const pass = tries(i)[0] === 10 && !st.overrides[i];
+      const pass = tries(i)[0] === 10 && !st.overrides[i] && !st.help[i]; // có trợ giúp → mai ôn lại
       st.due[i] = today(addDays(new Date(), pass ? restDays(st.lvl[i]) : 1));
       st.review[i] = false;
     };
@@ -1116,6 +1118,15 @@
     let announce = false;    // vừa làm xong cả bài → báo khi sang câu
     let sheetOpen = false;   // chế độ chặt, chấm chưa đúng: khung đỏ đang mở (bấm GÕ LẠI thì thu xuống)
     let listOpen = false;    // danh sách các câu (bấm thanh tiến độ)
+
+    // Bậc thang cho câu khó: bước 1 gõ lại từng mảnh (đáp án hiện sẵn) → bước 2 chạm xếp chữ thành cả câu.
+    // Tự bật với câu B2 lần đầu gặp; câu khác bấm "Chia nhỏ câu". Có dùng → câu tính "có trợ giúp", mai ôn lại.
+    const PARTS = S.map(s => sentenceParts(c, s));
+    let ladder = null;            // { i, step: "parts" | "bank", k, typed, msg, bank }
+    const ladderOff = new Set();  // câu đã thoát bậc thang trong lần mở này → không tự bật lại
+    let hintSt = { i: null, lvl: 0 }; // gợi ý tăng dần: 1 = khung câu, 2 = chữ cái đầu, 3 = đáp án
+    const autoLadder = i => levelOf(i) === "B2" && PARTS[i].length >= 2 && !tries(i).length && !isGraded(i) && !st.review[i] && !st.help[i] && !ladderOff.has(i); // đã mở 1 lần thì thôi tự bật (vẫn có nút Chia nhỏ câu)
+    const markHelp = i => { if (!st.help[i]) { st.help[i] = true; save(); } };
 
     let autoSay = store.get("auto-say", true); // chấm xong thì đọc câu đáp án đúng
     let resultReadyAt = 0, homeOnEnter = false;  // màn kết quả 100/100: Enter → về trang chủ
@@ -1148,6 +1159,9 @@
     const touch = matchMedia("(hover: none)").matches; // điện thoại: không tự bật bàn phím khi chưa cần
 
     function render({ focus = false } = {}) {
+      if (ladder && ladder.i !== current) ladder = null;
+      if (!ladder && current !== null && viewing === null && !reviewing && autoLadder(current)) startLadder(current);
+      if (hintSt.i !== current) hintSt = { i: current, lvl: 0 };
       renderProgress();
       renderStage();
       renderDock();
@@ -1186,6 +1200,7 @@
       }
       if (current === null) { stageEl.innerHTML = ""; return; }
       const i = current;
+      if (ladder) { stageEl.innerHTML = ladderHtml(i); return; }
       const retrying = strict && isGraded(i) && !passed(i); // đã chấm nhưng chưa đạt → đang làm lại
       const locked = reviewing && strict;                     // đúng rồi: khoá ô nhập, chờ TIẾP TỤC
       const hint = reviewing ? `<kbd>Enter</kbd> sang câu tiếp${strict ? "" : " · sửa câu rồi bấm KIỂM TRA để chấm lại"}`
@@ -1194,7 +1209,9 @@
         <div class="tr-q">
           ${headHtml(i, "Dịch sang tiếng Anh")}
           <div class="tr-bubble">${esc(S[i].vi)}</div>
-          <div class="tr-chunk">Dùng cụm <mark>${esc(label)}</mark></div>
+          <div class="tr-chunk">Dùng cụm <mark>${esc(label)}</mark>${!reviewing && PARTS[i].length >= 2
+            ? `<button class="lad-open" data-ladder>${icon("ladder")} Chia nhỏ câu</button>` : ""}</div>
+          ${!reviewing && hintSt.i === i && hintSt.lvl ? hintHtml(i) : ""}
           ${strict && tries(i).length ? `<div class="attempts">${triesHtml(i)}${retrying ? " · chưa đúng 100% — <b>gõ lại cả câu</b>" : ""}</div>` : ""}
           <textarea rows="3" spellcheck="false" autocomplete="off" autocapitalize="sentences"${locked ? " readonly" : ""}
             placeholder="${retrying ? "Gõ lại cả câu…" : "Gõ câu tiếng Anh…"}" aria-label="Câu trả lời câu ${numOf(i)}">${esc(st.answers[i])}</textarea>
@@ -1202,7 +1219,141 @@
         </div>`;
     }
 
-    // Đáy màn hình: XEM ĐÁP ÁN / KIỂM TRA; chấm xong thì khung xanh / đỏ trượt lên kèm TIẾP TỤC / GÕ LẠI
+    // ---------- Bậc thang ----------
+    function startLadder(i) {
+      ladder = { i, step: "parts", k: 0, typed: "", msg: "", bank: null };
+      sheetOpen = false;
+      markHelp(i);
+      sayPart();
+    }
+    function sayPart() { if (autoSay && ladder && ladder.step === "parts") sayOnce(PARTS[ladder.i][ladder.k].en); }
+    function exitLadder() { if (!ladder) return; ladderOff.add(ladder.i); ladder = null; render({ focus: true }); }
+    const normW = t => Grader.normalizeText(t).join(" ");
+    function ladderHtml(i) {
+      const P = PARTS[i], L = ladder;
+      if (L.step === "parts") {
+        return `
+        <div class="tr-q lad">
+          ${headHtml(i, "Học từng mảnh")}
+          <p class="lad-sub">${icon("ladder")} Bước 1/2 · Nhìn đáp án, gõ lại từng mảnh</p>
+          <div class="tr-bubble">${esc(S[i].vi)}</div>
+          <ol class="lad-parts">${P.map((p, k) => {
+            const vi = p.vi ? `<span class="lp-vi">${esc(p.vi)}</span>` : "";
+            if (k < L.k) return `<li class="done">${vi}<span class="lp-en" data-en>${icon("check")}<span>${highlight(c, p.en)}</span></span></li>`;
+            if (k > L.k) return `<li class="todo">${vi}<span class="lp-en">• • •</span></li>`;
+            return `<li class="cur">${vi}<span class="lp-en" data-en><span>${highlight(c, p.en)}</span>${sayBtn(p.en)}</span>
+              <textarea class="lad-in" rows="1" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="Gõ lại mảnh này…" aria-label="Gõ lại mảnh ${k + 1}">${esc(L.typed)}</textarea>
+              <span class="lad-msg">${L.msg}</span></li>`;
+          }).join("")}</ol>
+        </div>`;
+      }
+      const B = L.bank;
+      return `
+        <div class="tr-q lad">
+          ${headHtml(i, "Ghép cả câu")}
+          <p class="lad-sub">${icon("ladder")} Bước 2/2 · Chạm các chữ theo đúng thứ tự (chạm lại để bỏ ra)</p>
+          <div class="tr-bubble">${esc(S[i].vi)}</div>
+          <div class="bank-ans">${B.placed.map((id, k) => `<button class="tile${B.tiles[id].chunk ? " chunk" : ""}${k < B.ok ? " ok" : ""}" data-unplace="${k}">${esc(B.tiles[id].t)}</button>`).join("")}</div>
+          <div class="bank">${B.order.map(id => `<button class="tile${B.tiles[id].chunk ? " chunk" : ""}${B.placed.includes(id) ? " used" : ""}" data-place="${id}"${B.placed.includes(id) ? ' tabindex="-1" aria-hidden="true"' : ""}>${esc(B.tiles[id].t)}</button>`).join("")}</div>
+          <span class="lad-msg">${L.msg}</span>
+        </div>`;
+    }
+    // Chữ để xếp: các chữ của đáp án chính, cụm chunk (không có chỗ trống) gộp thành 1 thẻ
+    function makeBank(i) {
+      const en0 = S[i].en[0], r = /…/.test(label) ? null : m.range(en0), tiles = [], re = /\S+/g;
+      const clean = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, "");
+      let x;
+      while ((x = re.exec(en0))) {
+        const a = x.index, b = a + x[0].length;
+        if (r && a >= r[0] && b <= r[1] + 1) {
+          if (!tiles.length || !tiles[tiles.length - 1].chunk) tiles.push({ t: clean(en0.slice(r[0], r[1])), chunk: true });
+          continue;
+        }
+        const t = clean(x[0]);
+        if (t) tiles.push({ t, chunk: false });
+      }
+      tiles.forEach(t => { t.n = normW(t.t); });
+      const order = tiles.map((_, k) => k);
+      for (let tries = 0; tries < 5; tries++) {
+        for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+        if (order.length < 3 || order.some((v, k) => v !== k)) break;
+      }
+      return { tiles, order, placed: [], ok: 0 };
+    }
+    function checkPart(byEnter) {
+      const L = ladder, P = PARTS[L.i], want = normW(P[L.k].en), got = normW(L.typed);
+      if (got && got === want) {
+        L.k++; L.typed = ""; L.msg = "";
+        if (L.k >= P.length) { L.step = "bank"; L.bank = makeBank(L.i); L.msg = ""; render(); return; }
+        sayPart();
+        render({ focus: true });
+        return;
+      }
+      if (!byEnter) return;
+      const a = got.split(" ").filter(Boolean), b = want.split(" ");
+      let k = 0;
+      while (k < a.length && a[k] === b[k]) k++;
+      const msgEl = stageEl.querySelector(".lad-msg"), ta = stageEl.querySelector(".lad-in");
+      L.msg = !a.length ? "Gõ lại mảnh tiếng Anh ở trên nhé" : `Đúng ${k}/${b.length} chữ — chữ “${esc(b[k] || "")}” chưa khớp`;
+      if (msgEl) msgEl.innerHTML = L.msg;
+      if (ta) { ta.classList.remove("shake"); void ta.offsetWidth; ta.classList.add("shake"); }
+    }
+    function checkBank() {
+      const B = ladder.bank, want = B.tiles.map(t => t.n), got = B.placed.map(id => B.tiles[id].n);
+      let k = 0;
+      while (k < got.length && got[k] === want[k]) k++;
+      if (k === want.length) { finishLadder(); return; }
+      if (k === got.length) ladder.msg = got.length ? `Đúng ${k} chữ đầu — xếp tiếp nhé` : "Chạm vào các chữ bên dưới để ghép câu";
+      else { B.placed = B.placed.slice(0, k); ladder.msg = `Chưa đúng — giữ lại ${k} chữ đầu đúng, xếp tiếp phần sau nhé`; }
+      B.ok = k;
+      render();
+      if (k < got.length) { const el = stageEl.querySelector(".bank-ans"); el.classList.add("shake"); }
+    }
+    // Xếp đúng cả câu → chấm như bình thường (đáp án chính), câu tính "có trợ giúp"
+    function finishLadder() {
+      const i = ladder.i;
+      ladderOff.add(i);
+      ladder = null;
+      st.answers[i] = S[i].en[0];
+      gradeCurrent(false);
+    }
+
+    // ---------- Gợi ý tăng dần ----------
+    const HINT_KEEP = new Set(("a an the to of in on at for with from by about into over and or but so if when because although though while before after than then " +
+      "that this these those is am are was were be been being it its i you he she we they me him her us them my your his our their not no do does did " +
+      "can could will would should must may might just also very as there here what who which where how all some any every each more most").split(" "));
+    function clozeHtml(text, lvl) {
+      const r = m.range(text), labelW = new Set(normW(label).split(" ")), re = /\S+/g;
+      let out = "", last = 0, x, open = false; // open: đang trong <mark> của cụm (gộp các chữ liền nhau)
+      while ((x = re.exec(text))) {
+        const gap = esc(text.slice(last, x.index));
+        last = x.index + x[0].length;
+        const [, pre, core, post] = x[0].match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}%]*)$/u);
+        const w = core.toLowerCase().replace(/[‘’]/g, "'"), base = w.split("'")[0];
+        const inChunk = r && x.index >= r[0] && last <= r[1] + 1 && (!/…/.test(label) || labelW.has(normW(core)));
+        if (inChunk) { out += (open ? gap : gap + "<mark>") + esc(x[0]); open = true; continue; }
+        if (open) { out += "</mark>"; open = false; }
+        const html = !core || HINT_KEEP.has(w) || (w.includes("'") && HINT_KEEP.has(base)) ? esc(core)
+          : `<span class="bl">${lvl >= 2 ? esc(core[0]) : ""}${"_".repeat(Math.max(lvl >= 2 ? 1 : 2, core.length - (lvl >= 2 ? 1 : 0)))}</span>`;
+        out += gap + esc(pre) + html + esc(post);
+      }
+      return out + (open ? "</mark>" : "") + esc(text.slice(last));
+    }
+    function hintHtml(i) {
+      const en0 = S[i].en[0];
+      if (hintSt.lvl >= 3) return `<div class="tr-hint full"><span class="lb">Đáp án</span><span class="tx" data-en>${highlight(c, en0)}</span>${sayBtn(en0)}</div>`;
+      return `<div class="tr-hint"><span class="lb">Gợi ý ${hintSt.lvl}/2</span><span class="tx cloze">${clozeHtml(en0, hintSt.lvl)}</span></div>`;
+    }
+    function moreHint() {
+      const i = current;
+      if (i === null) return;
+      hintSt = { i, lvl: Math.min(3, (hintSt.i === i ? hintSt.lvl : 0) + 1) };
+      markHelp(i);
+      render({ focus: !touch });
+    }
+    const hintLabel = () => (hintSt.lvl === 0 ? `${icon("bulb")} GỢI Ý` : hintSt.lvl === 1 ? `${icon("bulb")} GỢI Ý THÊM` : `${icon("eye")} XEM ĐÁP ÁN`);
+
+    // Đáy màn hình: GỢI Ý / KIỂM TRA; chấm xong thì khung xanh / đỏ trượt lên kèm TIẾP TỤC / GÕ LẠI
     function renderDock() {
       if (viewing !== null) {
         dockEl.hidden = false;
@@ -1212,6 +1363,12 @@
       }
       if (current === null || !N) { dockEl.hidden = true; dockEl.innerHTML = ""; return; }
       dockEl.hidden = false;
+      if (ladder) {
+        dockEl.className = "tr-dock";
+        dockEl.innerHTML = `<div class="dock-row"><button class="btn big" data-ladder-exit>${ladder.step === "parts" ? "TỰ DỊCH" : "GÕ CẢ CÂU"}</button>
+          <button class="btn big primary" data-lad-check>KIỂM TRA</button></div>`;
+        return;
+      }
       const i = current, graded = isGraded(i);
       let cls = "", html;
       if (strict && graded && !passed(i)) {                       // chưa đúng → gõ lại
@@ -1228,7 +1385,7 @@
           <div class="dock-row"><button class="btn big primary" data-next>${nextUndone(i) === null ? "XEM KẾT QUẢ" : "TIẾP TỤC"}</button></div>`;
       } else {
         html = `${graded ? '<p class="stale-hint">Bạn đã sửa câu — bấm KIỂM TRA để chấm lại</p>' : ""}
-          <div class="dock-row">${graded ? "" : '<button class="btn big" data-skip>XEM ĐÁP ÁN</button>'}<button class="btn big primary" data-check>KIỂM TRA</button></div>`;
+          <div class="dock-row">${graded || hintSt.lvl >= 3 ? "" : `<button class="btn big" data-hint>${hintLabel()}</button>`}<button class="btn big primary" data-check>KIỂM TRA</button></div>`;
       }
       dockEl.className = "tr-dock" + cls;
       dockEl.innerHTML = html;
@@ -1242,6 +1399,7 @@
       if (isDone(i)) {
         const txt = st.gradedText[i];
         const sub = resting(i) ? `<small class="ok">Nghỉ đến ${fmtDay(st.due[i])} · lần ${st.lvl[i] + 1}</small>`
+          : st.help[i] ? `<small class="mid">Có trợ giúp${st.due[i] ? ` · ôn lại ${fmtDay(st.due[i])}` : ""}</small>`
           : strict && k > 1 ? `<small class="mid">Làm ${k} lần mới đúng${st.due[i] ? ` · ôn lại ${fmtDay(st.due[i])}` : ""}</small>` : "";
         return `<button class="ls-row done" data-go="${i}"><span class="ls-n">${icon("check")}</span>
           <span class="ls-tx"><span class="t">${txt ? esc(txt) : "Đã xem đáp án"}</span>${sub}</span>${chip(i)}</button>`;
@@ -1276,7 +1434,7 @@
         top = (r.chunkUsed
           ? `<span class="ok">${icon("circleCheck")} Đã dùng cụm “${esc(label)}”</span>`
           : `<span class="no">${icon("x")} Chưa dùng đúng cụm “${esc(label)}”</span>`)
-          + `<span class="note">${st.overrides[i] ? "Tự chấm: đúng ý" : comment(sc)}</span>`;
+          + `<span class="note">${st.overrides[i] ? "Tự chấm: đúng ý" : st.help[i] && sc >= 10 ? "Có trợ giúp — mai gõ lại không cần gợi ý nhé" : comment(sc)}</span>`;
         const yours = tokensHtml(r.marks.user, st.gradedText[i], false, r.marks.gapEnd, m);
         lines = r.sim > 0.999
           ? `<div class="fix-line"><span class="lb">Bạn viết</span><span class="tx" data-en>${yours}</span>${sayBtn(r.best)}</div>`
@@ -1312,7 +1470,7 @@
         return `${esc(lv || "—")} <b>${idx.reduce((a, i) => a + scoreOf(i), 0)}</b>/${idx.length * 10}`;
       }).join(" · ");
       const used = order.filter(i => results[i].chunkUsed || st.overrides[i]).length;
-      const firstTry = order.filter(i => tries(i)[0] === 10).length;
+      const firstTry = order.filter(i => tries(i)[0] === 10 && !st.help[i]).length;
       const title = pct >= 90 ? "Xuất sắc!" : pct >= 75 ? "Tốt lắm!" : pct >= 50 ? "Khá ổn" : "Cần luyện thêm";
       const ring = pct >= 80 ? "st-good" : pct >= 50 ? "st-mid-c" : "st-bad";
       const dues = order.map(i => st.due[i]).filter(Boolean).sort();
@@ -1380,7 +1538,7 @@
       if (!skip && !text) {
         const ta = stageEl.querySelector("textarea");
         ta.classList.remove("shake"); void ta.offsetWidth; ta.classList.add("shake");
-        updateLive("Gõ câu tiếng Anh trước đã — hoặc bấm “Xem đáp án”");
+        updateLive("Gõ câu tiếng Anh trước đã — bí thì bấm “Gợi ý”");
         return;
       }
       const wasDone = allDone();
@@ -1421,7 +1579,7 @@
     }
 
     function stopReview() { reviewing = false; announce = false; }
-    function clearSentence(i) { st.gradedText[i] = null; st.overrides[i] = false; st.answers[i] = ""; st.hist[i] = []; st.due[i] = null; st.review[i] = false; results[i] = null; }
+    function clearSentence(i) { st.gradedText[i] = null; st.overrides[i] = false; st.answers[i] = ""; st.hist[i] = []; st.due[i] = null; st.review[i] = false; st.help[i] = false; results[i] = null; ladderOff.delete(i); }
 
     function retryWrong() {
       const wrong = order.filter(i => (strict ? scoreOf(i) < 10 : scoreOf(i) < 8));
@@ -1501,6 +1659,23 @@
         save(); checkComplete(false); render();
         return;
       }
+      if (t.closest("[data-ladder]")) { if (current !== null) { startLadder(current); render({ focus: true }); } return; }
+      if (t.closest("[data-ladder-exit]")) return exitLadder();
+      if (t.closest("[data-lad-check]")) return ladder && (ladder.step === "parts" ? checkPart(true) : checkBank());
+      const place = t.closest("[data-place]");
+      if (place && ladder && ladder.bank) {
+        const B = ladder.bank, id = +place.dataset.place;
+        if (!B.placed.includes(id)) { B.placed.push(id); ladder.msg = ""; if (B.placed.length === B.tiles.length) return checkBank(); render(); }
+        return;
+      }
+      const unplace = t.closest("[data-unplace]");
+      if (unplace && ladder && ladder.bank) {
+        const B = ladder.bank, k = +unplace.dataset.unplace;
+        B.placed.splice(k, 1); B.ok = Math.min(B.ok, k); ladder.msg = "";
+        render();
+        return;
+      }
+      if (t.closest("[data-hint]")) return moreHint();
       if (t.closest("[data-next]")) return advance();
       if (t.closest("[data-check]")) return gradeCurrent(false);
       if (t.closest("[data-skip]")) return gradeCurrent(true);
@@ -1527,6 +1702,13 @@
       window.scrollTo(0, 0);
     });
     pane.addEventListener("input", e => {
+      if (e.target.classList.contains("lad-in")) {
+        if (!ladder) return;
+        ladder.typed = e.target.value.replace(/\s*\n\s*/g, " ");
+        grow(e.target);
+        checkPart(false); // gõ khớp mảnh là tự sang mảnh tiếp
+        return;
+      }
       if (e.target.tagName !== "TEXTAREA" || current === null) return;
       st.answers[current] = e.target.value.replace(/\s*\n\s*/g, " ");
       grow(e.target);
@@ -1538,6 +1720,13 @@
     // Phím tắt khi không gõ trong ô: Enter = TIẾP TỤC / GÕ LẠI / quay lại; màn 100/100: Enter = về trang chủ; Esc đóng danh sách
     const onDocKey = e => {
       if (e.key === "Escape" && listOpen) { e.preventDefault(); return closeList(); }
+      if (ladder && ladder.step === "bank" && viewing === null && !listOpen && !document.querySelector(".dlg-overlay")
+        && !/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) {
+        if (e.key === "Enter") { e.preventDefault(); return checkBank(); }
+        if (e.key === "Backspace" && ladder.bank.placed.length) {
+          e.preventDefault(); ladder.bank.placed.pop(); ladder.bank.ok = Math.min(ladder.bank.ok, ladder.bank.placed.length); ladder.msg = ""; return render();
+        }
+      }
       if (e.key !== "Enter" || e.isComposing || listOpen) return;
       if (/^(TEXTAREA|INPUT|SELECT|BUTTON|A)$/.test(e.target.tagName) || document.querySelector(".dlg-overlay")) return;
       if (viewing !== null) { e.preventDefault(); viewing = null; render({ focus: current !== null }); return; }
@@ -1553,6 +1742,7 @@
     pane.addEventListener("keydown", e => {
       if (e.target.tagName !== "TEXTAREA" || e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
+      if (e.target.classList.contains("lad-in")) return checkPart(true);
       if (sheetOpen) return retype();
       if (reviewing && (strict || !isStale(current))) advance(); // Enter lần 2 → sang câu tiếp
       else gradeCurrent(false);
@@ -1639,6 +1829,17 @@
     }
     return { cue: text.slice(0, words[best.k].e), cutChar: words[best.k + 1].s };
   }
+
+  // Bậc thang: các mảnh ý của câu → [{ vi, en }] (soạn sẵn trong dữ liệu "parts"; không có thì app tự chia; câu ngắn → [])
+  function sentenceParts(c, s) {
+    if (Array.isArray(s.parts) && s.parts.length >= 2) {
+      return s.parts.map(p => (Array.isArray(p) ? { vi: String(p[0] || ""), en: String(p[1] || "") } : { vi: String((p && p.vi) || ""), en: String((p && p.en) || "") }))
+        .filter(p => p.en.trim());
+    }
+    const en0 = (s.en || [])[0] || "", m = matcherFor(c);
+    return Grader.splitParts(s.vi || "", en0, /…/.test(m.label) ? null : m.range(en0)); // cụm có chỗ trống thì được cắt giữa cụm
+  }
+  const partsText = parts => (parts || []).map(p => (Array.isArray(p) ? `${p[0]} = ${p[1]}` : `${p.vi} = ${p.en}`)).join("\n");
 
   function iphoneHelpHtml(c) {
     const info = (window.AUDIO_FILES || {})[c.id];
@@ -1924,6 +2125,7 @@
     const main = new Set([spokenChunk(c)]), cues = new Set();
     (c.sentences || []).forEach(s => (s.en || []).forEach(t => main.add(t)));
     playlistFor(c).forEach(it => { main.add(it.en); cues.add(cueSplit(c, it.en).cue); });
+    (c.sentences || []).forEach(s => { if (s.level === "B2" || s.parts) sentenceParts(c, s).forEach(p => cues.add(p.en)); });
     main.forEach(t => cues.delete(t));
     return { main: [...main].filter(Boolean), cues: [...cues].filter(Boolean) };
   }
@@ -2354,7 +2556,11 @@
       chunk,
       meaning: meaning || "nghĩa tiếng Việt ngắn gọn",
       structure: "công thức ngắn, ví dụ: look forward to + V-ing",
-      sentences: [{ level: "B1", vi: "câu tiếng Việt", en: ["cách dịch tự nhiên nhất", "cách dịch khác"] }]
+      sentences: [
+        { level: "B1", vi: "câu tiếng Việt", en: ["cách dịch tự nhiên nhất", "cách dịch khác"] },
+        { level: "B2", vi: "câu tiếng Việt dài hơn", en: ["cách dịch tự nhiên nhất", "cách dịch khác"],
+          parts: [["vế tiếng Việt 1", "vế tiếng Anh 1"], ["vế tiếng Việt 2", "vế tiếng Anh 2"]] }
+      ]
     };
     return [
       `Bạn là giáo viên tiếng Anh. Hãy soạn bài luyện "chunking" cho cụm: "${chunk}"`,
@@ -2366,6 +2572,7 @@
       "- 10 câu tiếng Việt tự nhiên, gần gũi đời sống: 5 câu trình độ B1 (ngắn, đơn giản), rồi 5 câu trình độ B2 (dài hơn, có mệnh đề phụ).",
       `- Mỗi câu kèm 2–3 cách dịch tiếng Anh đúng và tự nhiên. Cách dịch nào cũng PHẢI dùng cụm "${chunk}" (chia động từ cho phù hợp).`,
       "- Cách dịch đầu tiên là cách tự nhiên nhất (sẽ dùng để luyện nghe).",
+      `- Mỗi câu B2 thêm "parts": chia câu thành 2–3 mảnh ý ngắn (mỗi mảnh khoảng 3–8 chữ), mỗi mảnh là [tiếng Việt, tiếng Anh]; ghép các mảnh tiếng Anh theo thứ tự phải ra đúng cách dịch đầu tiên. Cố giữ cụm "${chunk}" trọn trong một mảnh.`,
       "- Không dùng dấu ngoặc kép bên trong câu.",
       "",
       "Chỉ trả về MỘT khối JSON hợp lệ, không giải thích gì thêm, theo đúng mẫu:",
@@ -2386,11 +2593,18 @@
       catch (err2) { return { error: "Kết quả bị thiếu hoặc sai định dạng — hãy bấm nút Copy của claude.ai để copy lại toàn bộ khối." }; }
     }
     if (!obj || !Array.isArray(obj.sentences)) return { error: "Không tìm thấy danh sách câu (sentences) trong kết quả." };
-    const sentences = obj.sentences.map(x => ({
-      level: /b2/i.test(String(x && x.level)) ? "B2" : "B1",
-      vi: String((x && x.vi) || "").trim(),
-      en: (Array.isArray(x && x.en) ? x.en : [x && x.en]).map(a => String(a || "").trim()).filter(Boolean)
-    })).filter(x => x.vi || x.en.length);
+    const sentences = obj.sentences.map(x => {
+      const out = {
+        level: /b2/i.test(String(x && x.level)) ? "B2" : "B1",
+        vi: String((x && x.vi) || "").trim(),
+        en: (Array.isArray(x && x.en) ? x.en : [x && x.en]).map(a => String(a || "").trim()).filter(Boolean)
+      };
+      const parts = (Array.isArray(x && x.parts) ? x.parts : []).map(p => (Array.isArray(p)
+        ? [String(p[0] || "").trim(), String(p[1] || "").trim()]
+        : [String((p && p.vi) || "").trim(), String((p && p.en) || "").trim()])).filter(p => p[1]);
+      if (parts.length >= 2) out.parts = parts;
+      return out;
+    }).filter(x => x.vi || x.en.length);
     const problems = [];
     sentences.forEach((x, i) => {
       if (!x.vi) problems.push(`câu ${i + 1} thiếu câu tiếng Việt`);
@@ -2540,8 +2754,26 @@
         </div>
         <textarea class="ed-vi" rows="1" placeholder="Câu tiếng Việt">${esc(s.vi || "")}</textarea>
         <textarea class="ed-en" rows="2" placeholder="Cách dịch 1&#10;Cách dịch 2 (tuỳ chọn)" spellcheck="false">${esc((s.en || []).join("\n"))}</textarea>
+        <details class="ed-parts"${s.parts && s.parts.length ? " open" : ""}>
+          <summary>${icon("ladder")} Chia mảnh cho bậc thang <span class="muted">(tuỳ chọn)</span></summary>
+          <textarea class="ed-pt" rows="2" spellcheck="false" placeholder="${esc(autoPartsHint(s))}">${esc(partsText(s.parts))}</textarea>
+          <p class="hint">Mỗi dòng một mảnh: <b>tiếng Việt = tiếng Anh</b>, ghép các mảnh tiếng Anh lại phải ra cách dịch 1. Để trống thì app tự chia.</p>
+        </details>
         <div class="ed-warn"></div>
       </div>`;
+    }
+
+    // Gợi ý trong ô chia mảnh: app sẽ tự chia thế nào nếu để trống
+    function autoPartsHint(s) {
+      const en0 = (s.en || [])[0] || "";
+      const auto = en0 ? Grader.splitParts(s.vi || "", en0, null) : [];
+      return auto.length ? "App tự chia:\n" + auto.map(p => `${p.vi || "…"} = ${p.en}`).join("\n") : "Câu ngắn — app không chia. Muốn chia thì gõ, ví dụ:\nDù hạn chót rất gấp = Although the deadline was very tight";
+    }
+    function parsePartsText(txt) {
+      return String(txt || "").split("\n").map(l => {
+        const k = l.indexOf("=");
+        return k < 0 ? null : [l.slice(0, k).trim(), l.slice(k + 1).trim()];
+      }).filter(p => p && p[1]);
     }
 
     function fillEditor(d) {
@@ -2579,17 +2811,29 @@
       editorEl.querySelectorAll(".ed-sent").forEach(row => {
         const lines = row.querySelector(".ed-en").value.split("\n").map(x => x.trim()).filter(Boolean);
         const bad = m ? lines.map((l, i) => (m.test(l) ? 0 : i + 1)).filter(Boolean) : [];
-        row.querySelector(".ed-warn").innerHTML = bad.length ? `${icon("alert")} Dòng ${bad.join(", ")} chưa thấy cụm “${esc(m.label)}”` : "";
+        const parts = parsePartsText(row.querySelector(".ed-pt").value);
+        const N = t => Grader.normalizeText(t).join(" ");
+        const partsBad = parts.length >= 2 && lines[0] && N(parts.map(p => p[1]).join(" ")) !== N(lines[0]);
+        row.querySelector(".ed-warn").innerHTML = [
+          bad.length ? `${icon("alert")} Dòng ${bad.join(", ")} chưa thấy cụm “${esc(m.label)}”` : "",
+          partsBad ? `${icon("alert")} Các mảnh tiếng Anh ghép lại chưa khớp cách dịch 1` : "",
+          parts.length === 1 ? `${icon("alert")} Cần ít nhất 2 mảnh (mỗi dòng một mảnh)` : ""
+        ].filter(Boolean).join("<br>");
       });
     }
 
     function collect() {
       const get = sel => editorEl.querySelector(sel).value.trim();
-      const sentences = [...editorEl.querySelectorAll(".ed-sent")].map(row => ({
-        level: row.querySelector(".ed-level").value,
-        vi: row.querySelector(".ed-vi").value.trim(),
-        en: row.querySelector(".ed-en").value.split("\n").map(x => x.trim()).filter(Boolean)
-      })).filter(s => s.vi || s.en.length);
+      const sentences = [...editorEl.querySelectorAll(".ed-sent")].map(row => {
+        const s = {
+          level: row.querySelector(".ed-level").value,
+          vi: row.querySelector(".ed-vi").value.trim(),
+          en: row.querySelector(".ed-en").value.split("\n").map(x => x.trim()).filter(Boolean)
+        };
+        const parts = parsePartsText(row.querySelector(".ed-pt").value);
+        if (parts.length >= 2) s.parts = parts;
+        return s;
+      }).filter(s => s.vi || s.en.length);
       return { chunk: get("#ed-chunk"), meaning: get("#ed-meaning"), structure: get("#ed-structure"), sentences };
     }
 
@@ -2626,7 +2870,8 @@
       if (!isNew) {
         if (c.match && c.chunk === d.chunk) chunk.match = c.match;   // regex tự viết chỉ giữ khi cụm không đổi
         if (c.listen) chunk.listen = c.listen;
-        if (JSON.stringify(c.sentences) !== JSON.stringify(d.sentences)) {
+        const core = arr => JSON.stringify((arr || []).map(x => ({ level: x.level, vi: x.vi, en: x.en }))); // chỉ sửa chia mảnh thì giữ tiến độ
+        if (core(c.sentences) !== core(d.sentences)) {
           store.del("tr:" + c.id);                                  // bài dịch dở không còn khớp câu mới
           ["listen:", "cue:"].forEach(k => {
             const st = Object.assign({ done: [], rounds: 0 }, store.get(k + c.id, {}));
@@ -2645,8 +2890,9 @@
 
     editorEl.addEventListener("input", e => {
       if (e.target.tagName === "TEXTAREA") grow(e.target);
-      if (e.target.matches(".ed-en, #ed-chunk")) checkAll();
+      if (e.target.matches(".ed-en, .ed-pt, #ed-chunk")) checkAll();
     });
+    editorEl.addEventListener("toggle", e => { if (e.target.matches(".ed-parts")) e.target.querySelectorAll("textarea").forEach(grow); }, true);
     editorEl.addEventListener("click", e => {
       const t = e.target;
       const rm = t.closest(".ed-remove");

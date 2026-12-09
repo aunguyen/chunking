@@ -80,7 +80,7 @@ Chọn bộ nào thì trang chủ (thẻ Học tiếp, bộ lọc, ô tìm, danh
 
 ## Phần 1 · Dịch Việt → Anh
 
-- **Mỗi màn một câu**: trên cùng là nút ✕ (về trang chủ), thanh tiến độ dày + “3/10 ▾” và nút **⋯**; dưới là nhãn B1/B2, câu tiếng Việt, chip **Dùng cụm …** và ô gõ to; nút **XEM ĐÁP ÁN / KIỂM TRA** cố định ở đáy màn hình.
+- **Mỗi màn một câu**: trên cùng là nút ✕ (về trang chủ), thanh tiến độ dày + “3/10 ▾” và nút **⋯**; dưới là nhãn B1/B2, câu tiếng Việt, chip **Dùng cụm …** và ô gõ to; nút **GỢI Ý / KIỂM TRA** cố định ở đáy màn hình.
 - Bấm **thanh tiến độ** → danh sách các câu (đã đúng ✓ / đang nghỉ đến ngày nào / làm mấy lần mới đúng / đang làm / chưa tới 🔒 / Ôn lại); bấm câu đã làm để **xem lại** đáp án.
 - Nút **⋯**: tên cụm + nghĩa, **Nghe & nhắc lại**, **Gợi ý & nhắc lại**, **Nghe phát âm cụm**, **Sửa cụm**, **Làm lại cả bài** (có hỏi lại).
 - Trong lúc gõ, dòng nhỏ dưới ô nhập báo **đã có / chưa thấy cụm chunk**.
@@ -92,7 +92,12 @@ Chọn bộ nào thì trang chủ (thẻ Học tiếp, bộ lọc, ô tìm, danh
   - **Bạn viết**: chỗ sai / thừa **in đậm đỏ**, chỗ thiếu từ hiện `__` đỏ.
   - **Sửa lại**: câu đúng gần nhất, chữ được sửa / thêm **in đậm đỏ**.
   - Kèm "Cách khác" (các đáp án khác) và nút 🔊 nghe.
-- Chưa nghĩ ra → bấm **Xem đáp án** (câu đó 0 điểm).
+- **Gợi ý tăng dần** (nút trái ở đáy, thay cho “Xem đáp án” cũ): bấm lần 1 → **khung câu** (cụm chunk + từ nhỏ hiện sẵn, từ chính là `____`); lần 2 → **chữ cái đầu** (`r_________`); lần 3 → **cả đáp án** kèm nút 🔊. Xem rồi gõ lại câu.
+- **Bậc thang cho câu khó** — câu dài được chia sẵn thành 2–4 mảnh ý:
+  - **Bước 1 · Học từng mảnh**: mỗi mảnh hiện tiếng Việt → tiếng Anh (app đọc mảnh đó), bạn **gõ lại** mảnh; gõ khớp là tự sang mảnh sau. Enter khi chưa khớp → báo “Đúng 5/8 chữ — chữ … chưa khớp”.
+  - **Bước 2 · Ghép cả câu**: chạm các thẻ chữ đã xáo trộn theo đúng thứ tự (cụm chunk là 1 thẻ vàng; chạm thẻ đã xếp để bỏ ra, Backspace bỏ thẻ cuối). Xếp sai thì giữ phần đầu đúng, trả phần sai về; xếp đúng → chấm 10/10.
+  - **Tự bật** với câu **B2 lần đầu gặp**; câu khác có nút **Chia nhỏ câu** cạnh chip cụm. Nút **TỰ DỊCH** / **GÕ CẢ CÂU** ở đáy để thoát ra gõ bình thường.
+  - Câu dùng bậc thang hoặc gợi ý vẫn được điểm và tính vào mục tiêu, nhưng ghi **“Có trợ giúp”**: không tính “đúng ngay”, **hôm sau quay lại** (không được nghỉ 2+ ngày). Lần ôn sau không tự bật bậc thang — tự gõ cả câu, bí thì bấm Chia nhỏ câu / Gợi ý.
 - **Nghỉ & ôn lại:** câu đúng 10/10 **ngay lần đầu** được nghỉ, và mỗi lần ôn lại vẫn đúng ngay thì nghỉ lâu hơn: **2 → 4 → 8 → 15 → 30 ngày** — hiện mờ với nhãn “Nghỉ đến T7, 10/10 · lần 2”, app bỏ qua (vẫn bấm xem lại được). Câu phải làm lại mới đúng thì **hôm sau** quay lại, rồi lần nghỉ sau ngắn hơn 1 bậc. Đến hạn, câu trở lại như mới với nhãn **Ôn lại**; trang chủ báo “N câu đến hạn ôn”, cụm mà mọi câu đang nghỉ thì hiện “Đã thuộc — ôn lại …”.
 - Muốn sửa câu cũ → bấm vào câu đó, sửa, Enter để chấm lại.
 - Xong 10 câu → **màn kết quả**: tổng điểm /100, điểm B1 / B2, số câu dùng đúng cụm, kỷ lục; nút **Làm lại các câu chưa tốt** (dưới 8 điểm) và **Sang phần Nghe**.
@@ -186,6 +191,7 @@ Mở file [`data/chunks.js`](data/chunks.js), copy một block có sẵn rồi s
 
 Mẹo:
 - `en` là **mảng** — càng ghi nhiều cách dịch đúng, chấm càng sát. Đáp án **đầu tiên** được dùng cho phần Nghe.
+- `parts` (tuỳ chọn) — các mảnh cho bậc thang: `parts: [["Dù hạn chót rất gấp", "Although the deadline was very tight,"], ["cả nhóm vẫn hoàn thành", "the team still finished"]]`; ghép các mảnh tiếng Anh phải ra đúng đáp án đầu tiên. Bỏ trống thì app tự chia câu dài (≥ 8 chữ) theo dấu phẩy và từ nối (because, when, which, to…). Trên web: **Sửa cụm** → mỗi câu có mục **Chia mảnh cho bậc thang** (mỗi dòng `tiếng Việt = tiếng Anh`); yêu cầu gửi claude.ai cũng xin sẵn phần chia mảnh cho câu B2.
 - `structure` tách bằng ` + `. Phần bắt đầu bằng `V`, `N`, `sb`, `sth`… hiện thành ô trống (viền đứt), phần còn lại tô vàng.
 - Cụm có chỗ trống ở giữa thì ghi `…` (hoặc `sb` / `sth`) đúng chỗ, ví dụ `One thing I really like about … is`, `get sth done` → app chấp nhận tối đa 10 từ ở chỗ trống. Khi lưu, nếu cụm không khớp đáp án nào, app sẽ hỏi lại.
 - Từ sở hữu / đại từ (my, your, her…; me, him, them…) được coi là tương đương, nên `make up one's mind` khớp với `made up her mind`.
@@ -201,7 +207,7 @@ index.html        trang chính
 css/styles.css    giao diện (tự đổi theo chế độ sáng/tối của máy)
 data/chunks.js    DỮ LIỆU — cụm của bộ 📚 Chunking
 data/decks.js     các bộ chủ đề soạn sẵn (👶 Nói chuyện với con, 💼 Công việc & phỏng vấn) + cụm của từng bộ
-js/grader.js      chấm điểm + đánh dấu chỗ sai
+js/grader.js      chấm điểm + đánh dấu chỗ sai + tự chia câu dài thành mảnh (bậc thang)
 js/speech.js      phát giọng đọc (file giọng AI hoặc Web Speech API)
 js/tts.js         giọng AI Kokoro: tạo / lưu (IndexedDB + tài khoản) / tải âm thanh từng câu
 js/kokoro-worker.js chạy mô hình Kokoro trong worker (tự lưu file mô hình vào IndexedDB)

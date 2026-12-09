@@ -311,7 +311,93 @@
     };
   }
 
-  const api = { normalizeText, splitDisplay, buildChunkPattern, makeChunkMatcher, align, grade, markTokens, wordForms, setEquivalences };
+  // ---------- Chia câu dài thành các mảnh ý ngắn (bậc thang cho câu khó) ----------
+  // Cắt ở dấu phẩy / chấm phẩy và trước từ nối; ghép mảnh Việt ↔ Anh theo vị trí tương ứng trong câu.
+  const EN_CUT = new Set("because when if although though while after before until unless since but or which who whose where without including whether".split(" "));
+  const EN_CUT2 = ["even though", "even if", "as soon as", "so that", "such as", "as well as", "as long as", "instead of", "rather than", "in order to"];
+  const VI_CUT = new Set("vì nên để khi nếu dù tuy nhưng rồi thì hay hoặc".split(" "));
+  const VI_CUT2 = ["bởi vì", "trước khi", "sau khi", "mặc dù", "trong khi", "cho đến", "cho tới", "bao gồm", "vì vậy", "do đó", "thay vì", "nhờ có", "trong đó", "tuy nhiên", "để mà", "chứ không", "mà không"];
+  const PRON = new Set("i you he she it we they that".split(" "));
+  const bare = w => String(w).toLowerCase().replace(/[‘’]/g, "'").replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "");
+
+  function wordsOf(text) {
+    const out = [], re = /\S+/g;
+    let m;
+    while ((m = re.exec(text))) out.push({ raw: m[0], w: bare(m[0]), s: m.index, e: m.index + m[0].length });
+    return out;
+  }
+  // Chỗ có thể cắt (trước từ thứ k): 2 = sau dấu câu, 1 = trước từ nối
+  const NOT_VERB = new Set("the a an my your his her its our their this that these those some any every each all no one two three four five six seven eight nine ten me you him us them it".split(" "));
+  function cutPoints(words, vi, keep) {
+    const out = [];
+    let depth = 0; // đang ở trong ngoặc kép thì không cắt
+    for (let k = 1; k < words.length; k++) {
+      const prev = words[k - 1], w = words[k].w, raw = words[k].raw, two = w + " " + ((words[k + 1] || {}).w || "");
+      depth += (prev.raw.match(/[“]/g) || []).length - (prev.raw.match(/[”]/g) || []).length + ((prev.raw.match(/"/g) || []).length % 2 ? (depth > 0 ? -1 : 1) : 0);
+      if (depth > 0) continue;
+      if (keep && prev.s >= keep[0] && words[k].e <= keep[1]) continue; // không cắt ngang cụm chunk
+      if (/[,;:.!?—–]["”’)]*$/.test(prev.raw)) { out.push({ k, str: 2 }); continue; }
+      if (vi) {
+        if (VI_CUT2.includes(two)) out.push({ k, str: 1 });
+        else if (VI_CUT.has(w) && !/[,;:.!?]$/.test(raw) && !(w === "khi" && /^(trước|sau|trong)$/.test(prev.w)) && !(w === "vì" && /^(bởi|thay)$/.test(prev.w))) out.push({ k, str: 1 });
+      } else if (EN_CUT2.includes(two) || EN_CUT2.some(x => x.split(" ").length === 3 && (two + " " + ((words[k + 2] || {}).w || "")) === x)) out.push({ k, str: 1 });
+      else if (EN_CUT.has(w) && !(prev.w === "even" || prev.w === "as")) out.push({ k, str: 1 });
+      else if (w === "so" && (/,$/.test(prev.raw) || PRON.has((words[k + 1] || {}).w))) out.push({ k, str: 1 });
+      else if (w === "to" && k >= 4 && words[k + 1] && /^[a-z]+$/.test(words[k + 1].raw) && !NOT_VERB.has(words[k + 1].w)
+        && !/^(want|wants|wanted|need|needs|needed|have|has|had|going|able|like|try|tried|used|ought|about|due|is|are|was|were|be|how|what|where)$/.test(prev.w)) out.push({ k, str: 0.5 }); // "to" chỉ mục đích
+      else if (w === "and" && k >= 4 && PRON.has((words[k + 1] || {}).w)) out.push({ k, str: 0.5 });
+    }
+    return out;
+  }
+  function combos(arr, t, start = 0, pick = [], out = []) {
+    if (pick.length === t) { out.push(pick.slice()); return out; }
+    for (let i = start; i < arr.length; i++) { pick.push(arr[i]); combos(arr, t, i + 1, pick, out); pick.pop(); }
+    return out;
+  }
+  const okSizes = (cuts, n, min) => {
+    let last = 0;
+    for (const c of cuts) { if (c.k - last < min) return false; last = c.k; }
+    return n - last >= min;
+  };
+  const sliceParts = (text, words, cuts) => {
+    const b = [0].concat(cuts.map(c => c.k), [words.length]);
+    return b.slice(0, -1).map((k, j) => text.slice(words[k].s, words[b[j + 1] - 1].e).replace(/[,;:—–]+$/, "").trim());
+  };
+  // → [{ vi, en }] (ít nhất 2 mảnh) hoặc [] nếu câu ngắn / không chia được
+  function splitParts(vi, en, keep) {
+    const E = wordsOf(en), V = wordsOf(vi);
+    if (E.length < 8) return [];
+    if (keep && wordsOf(en.slice(keep[0], keep[1])).length > 5) keep = null; // cụm có chỗ trống (first … then) → được cắt giữa
+    const ec = cutPoints(E, false, keep), vc = cutPoints(V, true, null);
+    for (let t = Math.min(3, ec.length, vc.length); t >= 1; t--) {
+      let best = null;
+      for (const a of combos(ec, t)) {
+        if (!okSizes(a, E.length, 3)) continue;
+        for (const b of combos(vc, t)) {
+          if (!okSizes(b, V.length, 3)) continue;
+          let cost = 0;
+          a.forEach((x, j) => { cost += Math.abs(x.k / E.length - b[j].k / V.length) + (2 - x.str) * 0.03 + (2 - b[j].str) * 0.03; });
+          if (!best || cost < best.cost) best = { a, b, cost };
+        }
+      }
+      if (best && best.cost / t <= 0.16) {
+        const ep = sliceParts(en, E, best.a), vp = sliceParts(vi, V, best.b);
+        return ep.map((x, j) => ({ vi: vp[j], en: x }));
+      }
+    }
+    // Không ghép được với câu Việt → chỉ chia câu tiếng Anh (câu dài)
+    if (E.length < 12) return [];
+    for (let t = Math.min(3, ec.length); t >= 1; t--) {
+      const ok = combos(ec, t).filter(a => okSizes(a, E.length, 3));
+      if (!ok.length) continue;
+      const score = a => a.reduce((s, x) => s + x.str, 0) - Math.abs(a[0].k / E.length - 1 / (t + 1));
+      const a = ok.sort((x, y) => score(y) - score(x))[0];
+      return sliceParts(en, E, a).map(x => ({ vi: "", en: x }));
+    }
+    return [];
+  }
+
+  const api = { normalizeText, splitDisplay, buildChunkPattern, makeChunkMatcher, align, grade, markTokens, wordForms, setEquivalences, splitParts };
   root.Grader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

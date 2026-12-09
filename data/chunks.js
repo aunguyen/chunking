@@ -17,6 +17,9 @@
  *                 vi    : câu tiếng Việt
  *                 en    : MẢNG các đáp án tiếng Anh được chấp nhận
  *                         (càng nhiều cách diễn đạt đúng thì chấm càng sát)
+ *                 parts : (tuỳ chọn) các mảnh cho "bậc thang" học câu khó:
+ *                         [["vế tiếng Việt", "vế tiếng Anh"], ...] — ghép các vế tiếng Anh
+ *                         phải ra đáp án đầu tiên. Bỏ trống thì app tự chia câu dài.
  *   listen    : (tuỳ chọn) mảng câu riêng cho phần Nghe & nhắc lại.
  *               Bỏ trống thì app dùng: cụm chunk + đáp án đầu tiên của 10 câu.
  *               Mỗi phần tử là chuỗi tiếng Anh hoặc { en: "...", vi: "..." }
@@ -49,7 +52,8 @@ window.CHUNKS = [
       { level: "B2", vi: "Khách hàng sẽ cảm thấy vui khi quay lại nếu họ được phục vụ chu đáo.",
         en: ["Customers will feel happy to come back if they are served attentively.", "Customers will feel happy to return if they receive good service.", "Customers will feel happy to come back if they are well looked after."] },
       { level: "B2", vi: "Tôi luôn cảm thấy vui khi được chia sẻ kinh nghiệm của mình với những người mới vào nghề.",
-        en: ["I always feel happy to share my experience with newcomers to the profession.", "I always feel happy to share my experience with people who are new to the job.", "I always feel happy to share my experience with those who are new to the field."] }
+        en: ["I always feel happy to share my experience with newcomers to the profession.", "I always feel happy to share my experience with people who are new to the job.", "I always feel happy to share my experience with those who are new to the field."],
+        parts: [["Tôi luôn cảm thấy vui khi được chia sẻ", "I always feel happy to share"], ["kinh nghiệm của mình", "my experience"], ["với những người mới vào nghề", "with newcomers to the profession"]] }
     ]
   },
 
@@ -105,9 +109,11 @@ window.CHUNKS = [
       { level: "B2", vi: "Nhờ có máy rửa bát, tôi có thể dọn dẹp sau bữa tối mà không phải mất cả tiếng đồng hồ.",
         en: ["Thanks to the dishwasher, I can clean up after dinner without having to spend a whole hour.", "Thanks to the dishwasher, I can clean up after dinner without having to spend an hour on it.", "Thanks to the dishwasher, I can tidy up after dinner without having to spend a full hour."] },
       { level: "B2", vi: "Anh ấy muốn được thăng chức mà không phải làm thêm giờ mỗi tối.",
-        en: ["He wants to get promoted without having to work overtime every evening.", "He wants to be promoted without having to work overtime every night."] },
+        en: ["He wants to get promoted without having to work overtime every evening.", "He wants to be promoted without having to work overtime every night."],
+        parts: [["Anh ấy muốn được thăng chức", "He wants to get promoted"], ["mà không phải làm thêm giờ mỗi tối", "without having to work overtime every evening"]] },
       { level: "B2", vi: "Một người quản lý giỏi có thể giải quyết xung đột mà không cần phải lớn tiếng với ai.",
-        en: ["A good manager can resolve conflicts without having to raise their voice at anyone.", "A good manager can solve conflicts without having to shout at anyone.", "A good manager can settle conflicts without having to raise their voice at anybody."] },
+        en: ["A good manager can resolve conflicts without having to raise their voice at anyone.", "A good manager can solve conflicts without having to shout at anyone.", "A good manager can settle conflicts without having to raise their voice at anybody."],
+        parts: [["Một người quản lý giỏi có thể giải quyết xung đột", "A good manager can resolve conflicts"], ["mà không cần phải lớn tiếng với ai", "without having to raise their voice at anyone"]] },
       { level: "B2", vi: "Tôi ước mình có thể đi du lịch vòng quanh thế giới mà không phải lo lắng về tiền bạc.",
         en: ["I wish I could travel around the world without having to worry about money.", "I wish I could travel the world without having to worry about money."] }
     ]
