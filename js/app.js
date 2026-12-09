@@ -122,7 +122,7 @@
     return {
       open(anchor, items, pick, head) {
         el.innerHTML = (head ? `<div class="menu-head">${head}</div>` : "")
-          + items.map(it => `<button data-act="${it.act}" class="${it.danger ? "danger" : ""}">${icon(it.icon)} ${it.label}</button>`).join("");
+          + items.map(it => `<button data-act="${it.act}" class="${it.danger ? "danger" : ""}${it.cls ? " " + it.cls : ""}">${it.html || `${icon(it.icon)} ${it.label}`}</button>`).join("");
         el.hidden = false;
         onPick = pick;
         const r = anchor.getBoundingClientRect();
@@ -226,8 +226,35 @@
       store.set("chunks:added", store.get("chunks:added", []).filter(c => c.id !== id));
     }
     ["tr:", "best:", "listen:", "cue:", "tab:"].forEach(p => store.del(p + id));
+    const moved = store.get("chunk-deck", {});
+    if (id in moved) { delete moved[id]; store.set("chunk-deck", moved); }
     loadChunks();
   }
+
+  // ---------- Bộ chủ đề: mỗi cụm thuộc đúng 1 bộ ----------
+  //   deck        = bộ đang chọn trên máy này (không đồng bộ)
+  //   decks       = [{ id, name, emoji }] bộ tự tạo
+  //   chunk-deck  = { chunkId: deckId } cụm đã chuyển sang bộ khác bộ gốc
+  //   Bộ gốc của cụm = trường deck trong dữ liệu (data/decks.js, cụm thêm khi đang ở bộ đó); không có = "main"
+  const MAIN_DECK = { id: "main", emoji: "📚", name: "Chunking", short: "Chunking", topic: "" };
+  const FILE_DECKS = window.DECKS || [];
+  const customDecks = () => store.get("decks", []);
+  const allDecks = () => [MAIN_DECK].concat(FILE_DECKS, customDecks());
+  const deckById = id => allDecks().find(d => d.id === id);
+  const isCustomDeck = id => customDecks().some(d => d.id === id);
+  function deckOf(c) {
+    const id = store.get("chunk-deck", {})[c.id] || c.deck || "main";
+    return deckById(id) ? id : "main"; // bộ đã xoá → cụm về bộ chính
+  }
+  const curDeck = () => deckById(store.get("deck", "main")) || MAIN_DECK;
+  const setDeck = id => { if (store.get("deck", "main") !== id) store.set("deck", id); };
+  const deckChunks = id => CHUNKS.filter(c => deckOf(c) === id);
+  function moveChunk(c, id) {
+    const map = store.get("chunk-deck", {});
+    if ((c.deck || "main") === id) delete map[c.id]; else map[c.id] = id;
+    store.set("chunk-deck", map);
+  }
+  const deckOptions = sel => allDecks().map(d => `<option value="${esc(d.id)}"${d.id === sel ? " selected" : ""}>${d.emoji} ${esc(d.name)}</option>`).join("");
 
   // ---------- Từ tương đương ----------
   // 1) Bộ có sẵn: soạn sẵn theo chủ đề, luôn áp dụng (bật/tắt từng chủ đề) — cập nhật cùng app
@@ -655,7 +682,8 @@
   function renderHome() {
     document.title = "Chunking Practice";
     const trDone = x => x.total > 0 && x.doneCount >= x.total;
-    const all = CHUNKS.map(chunkInfo);
+    const deck = curDeck(), mine = deckChunks(deck.id);
+    const all = mine.map(chunkInfo);
     const infos = all.filter(x => !trDone(x)).concat(all.filter(trDone)); // cụm đã dịch xong 100% xuống cuối
     const firstDone = infos.findIndex(trDone);
     const days = streak();
@@ -669,7 +697,10 @@
 
     app.innerHTML = `
       <header class="topbar">
-        <div class="brand"><span class="brand-mark">${icon("logo")}</span>Chunking</div>
+        <button class="brand deck-btn" id="deck-btn" data-menu="deck" aria-haspopup="menu" title="Đổi bộ: ${esc(deck.name)}">
+          <span class="brand-mark">${deck.id === "main" ? icon("logo") : `<span class="emo">${deck.emoji}</span>`}</span>
+          <span class="deck-name">${esc(deck.short || deck.name)}</span>${icon("chevronDown", "deck-chev")}
+        </button>
         <div class="top-stats">
           <span class="tstat streak${days ? "" : " off"}" title="${days ? `Chuỗi ${days} ngày liên tiếp` : "Luyện hôm nay để bắt đầu chuỗi ngày"}">${icon("flame")}<b>${days}</b></span>
           <span class="tstat goal${doneToday >= target ? " met" : ""}" title="Hôm nay: ${doneToday}/${target} cụm đạt 100/100">${icon("target")}<b>${doneToday}/${target}</b></span>
@@ -686,13 +717,15 @@
         <a class="btn big primary" href="#/c/${encodeURIComponent(hero.c.id)}/translate">${hero.doneCount ? "LUYỆN TIẾP" : "BẮT ĐẦU"} ${icon("arrowRight")}</a>
       </section>` : ""}
       ${pendingBoxHtml()}
-      <div class="sec-head"><h2>Cụm của bạn</h2><span>${count("ok")}/${infos.length} thành thạo</span></div>
+      <div class="sec-head"><h2>${deck.id === "main" ? "Cụm của bạn" : `${deck.emoji} ${esc(deck.name)}`}</h2><span>${count("ok")}/${infos.length} thành thạo</span></div>
       <div class="toolbar">
         ${FILTERS.map(([k, l]) => `<button class="filter" data-f="${k}">${l}<span class="n">${count(k)}</span></button>`).join("")}
         <label class="search">${icon("search")}<input type="search" placeholder="Tìm cụm…" aria-label="Tìm cụm"></label>
       </div>
       <div class="grid">${infos.map((x, i) => (i === firstDone ? '<div class="grid-sep"><span>Đã dịch xong · <b></b> cụm</span></div>' : "") + cardHtml(x, i)).join("")}</div>
-      <p class="empty" hidden>${CHUNKS.length ? "Không có cụm nào khớp." : "Chưa có cụm nào — bấm “Thêm cụm” để bắt đầu."}</p>
+      <p class="empty" hidden>${mine.length ? "Không có cụm nào khớp."
+        : deck.id === "main" ? "Chưa có cụm nào — bấm “Thêm cụm” để bắt đầu."
+        : `Bộ này chưa có cụm nào — <a href="#/them">thêm cụm vào bộ ${deck.emoji} ${esc(deck.name)}</a>.`}</p>
       <footer class="home-foot">
         <span>${acctOn() ? "Đã đăng nhập: dữ liệu tự đồng bộ với tài khoản." : "Chưa đăng nhập: cụm tự thêm, điểm và thời gian học chỉ lưu trong trình duyệt này."}</span>
         <button class="link" id="backup-dl">${icon("download")} Tải file sao lưu</button>
@@ -732,6 +765,8 @@
       app.querySelector(".empty").hidden = shown > 0;
     }
     app.querySelector(".topbar").addEventListener("click", e => {
+      const db = e.target.closest("#deck-btn");
+      if (db) return openDeckMenu(db);
       if (e.target.closest("#acct-login")) return openLogin("in");
       const m = e.target.closest("#acct-menu");
       if (m) openAccountMenu(m);
@@ -745,9 +780,22 @@
       if (!c) return;
       PopMenu.open(btn, [
         { act: "edit", icon: "edit", label: "Sửa cụm" },
+        { act: "move", icon: "arrowRight", label: "Chuyển sang bộ khác" },
         { act: "delete", icon: "trash", label: "Xoá cụm", danger: true }
       ], async act => {
         if (act === "edit") { location.hash = `#/c/${encodeURIComponent(c.id)}/sua`; return; }
+        if (act === "move") {
+          const from = deckOf(c);
+          setTimeout(() => PopMenu.open(btn, allDecks().filter(d => d.id !== from).map(d => ({
+            act: d.id, cls: "dk-item", html: `<span class="dk-emo">${d.emoji}</span><span class="dk-txt"><b>${esc(d.name)}</b></span>`
+          })), id => {
+            moveChunk(c, id);
+            const d = deckById(id);
+            toast(`Đã chuyển “${pretty(c.chunk)}” sang bộ ${d.emoji} ${d.name}`);
+            renderHome();
+          }, "Chuyển sang bộ…"), 0); // mở sau khi menu cũ đóng hẳn
+          return;
+        }
         if (!(await askDeleteChunk(c))) return;
         deleteChunk(c.id);
         toast(`Đã xoá cụm “${pretty(c.chunk)}”`);
@@ -778,6 +826,103 @@
         setTimeout(() => card.classList.remove("flash"), 3000);
       }, 60);
     }
+  }
+
+  // ---------- Chọn / tạo / sửa bộ ----------
+  function openDeckMenu(anchor) {
+    const cur = curDeck();
+    const items = allDecks().map(d => {
+      const infos = deckChunks(d.id).map(chunkInfo), ok = infos.filter(x => x.status === "ok").length;
+      return {
+        act: "go:" + d.id, cls: "dk-item" + (d.id === cur.id ? " on" : ""),
+        html: `<span class="dk-emo">${d.emoji}</span><span class="dk-txt"><b>${esc(d.name)}</b>`
+          + `<small>${infos.length} cụm${infos.length ? ` · ${ok} thành thạo` : ""}</small></span>${d.id === cur.id ? icon("check", "dk-on") : ""}`
+      };
+    });
+    items.push({ act: "new", icon: "plus", label: "Tạo bộ mới", cls: "dk-sep" });
+    if (isCustomDeck(cur.id)) items.push(
+      { act: "edit", icon: "edit", label: "Đổi tên bộ này" },
+      { act: "del", icon: "trash", label: "Xoá bộ này", danger: true });
+    PopMenu.open(anchor, items, async act => {
+      if (act.startsWith("go:")) { setDeck(act.slice(3)); renderHome(); window.scrollTo(0, 0); return; }
+      if (act === "new") {
+        const r = await deckDialog({ title: "Tạo bộ mới", okText: "Tạo bộ" });
+        if (!r) return;
+        const id = "d-" + Date.now().toString(36);
+        store.set("decks", customDecks().concat({ id, name: r.name, emoji: r.emoji }));
+        setDeck(id);
+        renderHome();
+        toast(`Đã tạo bộ ${r.emoji} ${r.name} — bấm “Thêm cụm” để thêm cụm vào bộ`);
+        return;
+      }
+      if (act === "edit") {
+        const r = await deckDialog({ title: "Đổi tên bộ", name: cur.name, emoji: cur.emoji, okText: "Lưu" });
+        if (!r) return;
+        store.set("decks", customDecks().map(d => (d.id === cur.id ? Object.assign({}, d, r) : d)));
+        renderHome();
+        return;
+      }
+      if (act === "del") {
+        const n = deckChunks(cur.id).length;
+        if (!(await confirmDialog({
+          title: `Xoá bộ “${esc(cur.emoji + " " + cur.name)}”?`,
+          body: n ? `${n} cụm trong bộ sẽ chuyển về bộ <b>📚 Chunking</b>, điểm và tiến độ vẫn giữ nguyên.` : "Bộ này chưa có cụm nào.",
+          okText: "Xoá bộ", danger: true
+        }))) return;
+        const map = store.get("chunk-deck", {});
+        Object.keys(map).forEach(k => { if (map[k] === cur.id) delete map[k]; });
+        store.set("chunk-deck", map);
+        const added = store.get("chunks:added", []);
+        if (added.some(c => c.deck === cur.id)) store.set("chunks:added", added.map(c => { if (c.deck !== cur.id) return c; const x = Object.assign({}, c); delete x.deck; return x; }));
+        store.set("decks", customDecks().filter(d => d.id !== cur.id));
+        setDeck("main");
+        loadChunks();
+        renderHome();
+        toast("Đã xoá bộ");
+      }
+    });
+  }
+
+  const DECK_EMOJIS = ["📘", "✈️", "🍳", "🛒", "🏥", "💬", "🎬", "🏠", "💪", "🌱", "🎓", "❤️", "🎯", "💡", "👶", "💼"];
+  // Hộp nhập tên + chọn biểu tượng cho bộ → Promise<{ name, emoji } | null>
+  function deckDialog({ title, name = "", emoji = DECK_EMOJIS[0], okText }) {
+    return new Promise(resolve => {
+      const wrap = document.createElement("div");
+      wrap.className = "dlg-overlay";
+      wrap.innerHTML = `
+        <div class="dlg deck-dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+          <h3 id="dlg-title">${title}</h3>
+          <label class="field"><span>Tên bộ</span><input id="dk-name" maxlength="40" value="${esc(name)}" placeholder="Ví dụ: Du lịch, Đi chợ, Họp hành…" autocomplete="off"></label>
+          <div class="field"><span>Biểu tượng</span>
+            <div class="dk-emojis">${DECK_EMOJIS.map(x => `<button type="button" class="dk-e${x === emoji ? " on" : ""}" data-e="${x}" aria-label="${x}">${x}</button>`).join("")}</div></div>
+          <div class="dlg-actions">
+            <button class="btn" data-ans="0">Huỷ</button>
+            <button class="btn primary" data-ans="1">${okText}</button>
+          </div>
+        </div>`;
+      let pick = DECK_EMOJIS.includes(emoji) ? emoji : DECK_EMOJIS[0];
+      const input = wrap.querySelector("#dk-name");
+      const done = ok => {
+        if (ok && !input.value.trim()) { input.focus(); input.classList.add("err"); return; }
+        document.removeEventListener("keydown", onKey, true);
+        wrap.remove();
+        resolve(ok ? { name: input.value.trim(), emoji: pick } : null);
+      };
+      const onKey = e => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === "Enter" && e.target === input) { e.preventDefault(); e.stopPropagation(); done(true); }
+      };
+      wrap.addEventListener("click", e => {
+        const em = e.target.closest("[data-e]");
+        if (em) { pick = em.dataset.e; wrap.querySelectorAll(".dk-e").forEach(b => b.classList.toggle("on", b === em)); return; }
+        const b = e.target.closest("[data-ans]");
+        if (b) done(b.dataset.ans === "1"); else if (e.target === wrap) done(false);
+      });
+      input.addEventListener("input", () => input.classList.remove("err"));
+      document.addEventListener("keydown", onKey, true);
+      document.body.appendChild(wrap);
+      input.focus();
+    });
   }
 
   function pendingBoxHtml() {
@@ -862,6 +1007,7 @@
   }
 
   function renderChunk(c, tab) {
+    setDeck(deckOf(c));
     if (!TABS.some(t => t.key === tab)) tab = "translate";
     store.set("tab:" + c.id, tab);
     store.set("stats:last", c.id);
@@ -2002,7 +2148,7 @@
         return;
       }
       const row = e.target.closest("tr[data-href]");
-      if (row) location.hash = row.dataset.href;
+      if (row) { if (row.dataset.deck) setDeck(row.dataset.deck); location.hash = row.dataset.href; }
     });
 
     function rangeKeys() {
@@ -2031,6 +2177,7 @@
         </section>
         ${chartHtml(keys, totalMs)}
         ${calendarHtml()}
+        ${deckTableHtml(keys)}
         ${tableHtml(keys)}
         <p class="sum-note">${first ? `Thời gian học được ghi lại từ ngày ${ddmm(parseDay(first))}.` : "Thời gian học sẽ được ghi lại từ lần luyện tiếp theo."}
           Chỉ tính lúc bạn đang luyện (có thao tác trong 60 giây gần nhất hoặc đang phát audio).</p>`;
@@ -2142,6 +2289,27 @@
         </section>`;
     }
 
+    function deckTableHtml(keys) {
+      const rows = allDecks().map(d => {
+        const list = deckChunks(d.id), infos = list.map(chunkInfo);
+        const ms = keys.reduce((a, k) => a + list.reduce((b, c) => b + (dayOf(k).c[c.id] || 0), 0), 0);
+        return { d, n: infos.length, ok: infos.filter(x => x.status === "ok").length, ms };
+      });
+      return `
+        <section class="box">
+          <div class="box-head"><h2>Theo bộ</h2><span class="hint">Bấm vào một bộ để học bộ đó</span></div>
+          <div class="tbl-wrap"><table class="tbl deck-tbl">
+            <thead><tr><th>Bộ</th><th class="n">Thành thạo</th><th class="n">Thời gian</th></tr></thead>
+            <tbody>${rows.map(r => `
+              <tr data-href="#/" data-deck="${esc(r.d.id)}">
+                <td><span class="t-name">${r.d.emoji} ${esc(r.d.name)}</span></td>
+                <td class="n">${r.n ? `${r.ok}/${r.n} cụm` : "—"}</td>
+                <td class="n">${r.ms ? fmtDur(r.ms, true) : "—"}</td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </section>`;
+    }
+
     function tableHtml(keys) {
       const rows = CHUNKS.map(c => {
         const ms = keys.reduce((a, k) => a + (dayOf(k).c[c.id] || 0), 0);
@@ -2156,7 +2324,7 @@
             <thead><tr><th>Cụm</th><th class="n">Điểm dịch</th><th class="n">Lượt nghe</th><th class="n">Thời gian</th><th class="n">Lần cuối</th></tr></thead>
             <tbody>${rows.map(r => `
               <tr data-href="#/c/${encodeURIComponent(r.c.id)}">
-                <td><span class="t-name">${esc(pretty(r.c.chunk))}</span><span class="status ${STATUS[r.info.status][0]}">${STATUS[r.info.status][1]}</span></td>
+                <td><span class="t-name">${deckOf(r.c) === "main" ? "" : `<span class="t-deck" title="${esc(deckById(deckOf(r.c)).name)}">${deckById(deckOf(r.c)).emoji}</span> `}${esc(pretty(r.c.chunk))}</span><span class="status ${STATUS[r.info.status][0]}">${STATUS[r.info.status][1]}</span></td>
                 <td class="n">${r.info.best == null ? "—" : r.info.best}</td>
                 <td class="n">${r.info.ls.rounds}</td>
                 <td class="n">${r.ms ? fmtDur(r.ms, true) : "—"}</td>
@@ -2263,6 +2431,7 @@
             <label class="field"><span>Cụm chunking *</span><input id="ai-chunk" placeholder="look forward to ..." autocomplete="off"></label>
             <label class="field"><span>Nghĩa tiếng Việt (tuỳ chọn)</span><input id="ai-meaning" placeholder="Claude tự điền" autocomplete="off"></label>
             <label class="field"><span>Chủ đề câu (tuỳ chọn)</span><input id="ai-topic" placeholder="công việc, du lịch…" autocomplete="off"></label>
+            <label class="field"><span>Thêm vào bộ</span><select id="ai-deck">${deckOptions(curDeck().id)}</select></label>
           </div>
           <p class="ctx" id="ai-ctx" hidden>Ngữ cảnh: <span></span> <button class="link" id="ai-ctx-x">Bỏ</button></p>
         </div></div>
@@ -2311,6 +2480,15 @@
         copyBtn.disabled = !ch;
       }
       ["#ai-chunk", "#ai-meaning", "#ai-topic"].forEach(s => $(s).addEventListener("input", updatePrompt));
+      // Chủ đề câu gợi ý theo bộ (đổi bộ thì đổi theo, trừ khi đã tự gõ chủ đề khác)
+      let deckTopic = curDeck().topic || "";
+      $("#ai-topic").value = deckTopic;
+      $("#ai-deck").addEventListener("change", () => {
+        const t = (deckById($("#ai-deck").value) || {}).topic || "";
+        if (val("#ai-topic") === deckTopic) $("#ai-topic").value = t;
+        deckTopic = t;
+        updatePrompt();
+      });
       updatePrompt();
       $("#ai-chunk").focus();
       copyBtn.addEventListener("click", async () => {
@@ -2375,6 +2553,7 @@
             <label class="field"><span>Cụm chunking *</span><input id="ed-chunk" value="${esc(d.chunk || "")}" placeholder="look forward to ..." autocomplete="off"></label>
             <label class="field"><span>Nghĩa tiếng Việt</span><input id="ed-meaning" value="${esc(d.meaning || "")}" autocomplete="off"></label>
             <label class="field"><span>Công thức</span><input id="ed-structure" value="${esc(d.structure || "")}" placeholder="look forward to + V-ing" autocomplete="off"></label>
+            ${isNew ? "" : `<label class="field"><span>Bộ</span><select id="ed-deck">${deckOptions(deckOf(c))}</select></label>`}
           </div>
           <p class="hint">Mỗi câu gồm 1 câu tiếng Việt và các cách dịch tiếng Anh — <b>mỗi dòng một cách dịch</b>, dòng đầu tiên dùng cho phần Nghe.</p>
           <div id="ed-list">${(d.sentences || []).map(sentHtml).join("")}</div>
@@ -2439,6 +2618,9 @@
         okText: "Vẫn lưu"
       }))) return;
       const chunk = { id: isNew ? uniqueId(slugify(d.chunk)) : c.id, chunk: d.chunk, meaning: d.meaning };
+      const deckSel = app.querySelector("#ai-deck, #ed-deck");
+      const deckId = deckSel ? deckSel.value : curDeck().id;
+      if (isNew ? deckId !== "main" : c.deck) chunk.deck = isNew ? deckId : c.deck; // bộ gốc của cụm
       if (d.structure) chunk.structure = d.structure;
       chunk.sentences = d.sentences;
       if (!isNew) {
@@ -2454,6 +2636,7 @@
         }
       }
       saveChunk(chunk);
+      if (!isNew && deckId !== deckOf(chunk)) moveChunk(chunk, deckId);
       removePending(chunk.chunk);              // đã thêm thì bỏ khỏi danh sách chờ
       if (prefillChunk) removePending(prefillChunk);
       toast(isNew ? `Đã thêm cụm “${pretty(chunk.chunk)}”` : "Đã lưu thay đổi");

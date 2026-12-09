@@ -56,6 +56,17 @@ Rồi mở http://localhost:8765
 
 > Font **Be Vietnam Pro** tải từ Google Fonts khi có mạng; không có mạng thì app tự dùng font hệ thống, mọi thứ vẫn chạy bình thường.
 
+## Bộ chủ đề
+
+Mỗi chủ đề là một **bộ** riêng, không trộn với nhau. Bấm tên bộ ở **góc trên bên trái** trang chủ (vd. **📚 Chunking ▾**) để đổi bộ:
+
+- **📚 Chunking**: các cụm bạn đang học (cụm trong `data/chunks.js` + cụm tự thêm).
+- **👶 Nói chuyện với con**: 10 cụm Mommy nói với bé hằng ngày (It's time for…, Let's…, Do you want… or…?, Be careful…, Good job…).
+- **💼 Công việc & phỏng vấn**: 12 cụm cho phỏng vấn Trưởng phòng Hành chính – Nhân sự (be responsible for…, years of experience in…, one of my strengths is…, which helped…, There was a time when…).
+- **＋ Tạo bộ mới**: đặt tên + chọn biểu tượng. Bộ tự tạo có thể **đổi tên** hoặc **xoá** (cụm trong bộ chuyển về 📚 Chunking, không mất điểm).
+
+Chọn bộ nào thì trang chủ (thẻ Học tiếp, bộ lọc, ô tìm, danh sách) chỉ hiện bộ đó; máy nhớ bộ đang chọn. **Thêm cụm** khi đang ở bộ nào thì cụm vào bộ đó (đổi được ở ô **Thêm vào bộ**; ô Chủ đề câu tự điền theo bộ). Chuyển một cụm sang bộ khác: nút **⋯** trên thẻ cụm → **Chuyển sang bộ khác**, hoặc ô **Bộ** khi sửa cụm. Luyện tập, lịch ôn, **mục tiêu ngày và chuỗi ngày tính chung** cho mọi bộ.
+
 ## Trang chủ
 
 - Giao diện vui tươi: nút to nổi khối, thẻ viền dày, font **Nunito**; tự đổi theo chế độ sáng / tối của máy.
@@ -137,7 +148,7 @@ Bấm **Tổng kết** ở trang chủ:
 
 - **Hôm nay**: số phút đã học (chia Dịch / Nghe), số câu dịch, điểm trung bình, số câu nghe – nhắc lại.
 - Tổng thời gian, số ngày đã học, chuỗi ngày hiện tại và dài nhất — chọn xem **7 ngày / 30 ngày / Tất cả**.
-- Biểu đồ thời gian học mỗi ngày (rê chuột vào cột để xem số phút, có nút **Xem dạng bảng**), bảng theo từng cụm.
+- Biểu đồ thời gian học mỗi ngày (rê chuột vào cột để xem số phút, có nút **Xem dạng bảng**), bảng **theo bộ** (bấm để học bộ đó) và bảng theo từng cụm.
 - **Lịch học**: 3 tháng gần nhất, mỗi khung 1 tháng (T2 → CN). Chọn **mục tiêu mỗi ngày** = số cụm đạt 100/100 (1 · 3 · 5 · 8 · 10 · tự nhập); mỗi ô dâng màu từ dưới lên theo số cụm đã đạt, đủ mục tiêu thì **xanh đậm**.
 - **Cách tính giờ:** chỉ đếm khi đang ở phần Dịch / Nghe, trang đang hiện trên màn hình, và có thao tác trong 60 giây gần nhất hoặc đang phát audio. Để máy đó đi làm việc khác thì không bị tính.
 
@@ -188,7 +199,8 @@ Tiến độ học lưu trong trình duyệt (localStorage) — mở bằng trì
 ```
 index.html        trang chính
 css/styles.css    giao diện (tự đổi theo chế độ sáng/tối của máy)
-data/chunks.js    DỮ LIỆU — chỉ cần sửa file này
+data/chunks.js    DỮ LIỆU — cụm của bộ 📚 Chunking
+data/decks.js     các bộ chủ đề soạn sẵn (👶 Nói chuyện với con, 💼 Công việc & phỏng vấn) + cụm của từng bộ
 js/grader.js      chấm điểm + đánh dấu chỗ sai
 js/speech.js      phát giọng đọc (file giọng AI hoặc Web Speech API)
 js/tts.js         giọng AI Kokoro: tạo / lưu (IndexedDB + tài khoản) / tải âm thanh từng câu

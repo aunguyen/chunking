@@ -27,6 +27,9 @@
     travelling: "traveling", travelled: "traveled", cancelled: "canceled", cancelling: "canceling",
     theatre: "theater", metre: "meter", litre: "liter", defence: "defense", licence: "license",
     analyse: "analyze", analysed: "analyzed", practise: "practice", grey: "gray",
+    labour: "labor", standardise: "standardize", standardised: "standardized", prioritise: "prioritize", prioritised: "prioritized",
+    reorganise: "reorganize", reorganised: "reorganized", digitise: "digitize", digitised: "digitized", minimise: "minimize",
+    specialise: "specialize", specialised: "specialized", finalise: "finalize", finalised: "finalized", mum: "mom", mummy: "mommy",
     ok: "okay",
     // gõ thiếu dấu nháy
     dont: "do not", doesnt: "does not", didnt: "did not", cant: "can not", wont: "will not",
@@ -173,6 +176,24 @@
           re.lastIndex = 0;
           const m = re.exec(s);
           if (m) return [m.index, m.index + m[0].length];
+        }
+        // Không thấy trên câu gốc (thường do viết tắt: let's, it's, I'm…) → tìm trên câu đã chuẩn hoá rồi đổi về vị trí từ gốc
+        const disp = splitDisplay(s), flat = flatTokens(disp);
+        const words = flat.map(x => x.w), starts = [];
+        let pos = 0;
+        words.forEach(w => { starts.push(pos); pos += w.length + 1; });
+        const joined = words.join(" ");
+        for (const re of normRes) {
+          const m = re.exec(joined);
+          if (!m) continue;
+          const a = m.index + (/^\s/.test(m[0]) ? 1 : 0), b = m.index + m[0].length;
+          let i = starts.findIndex(p => p >= a), j = -1;
+          starts.forEach((p, k) => { if (p < b) j = k; });
+          if (i < 0 || j < i) continue;
+          let start = disp[flat[i].d].start, end = disp[flat[j].d].end;
+          while (end > start && /[.,!?;:"”’)\]]/.test(s[end - 1])) end--;
+          while (start < end && /["“‘(\[]/.test(s[start])) start++;
+          return [start, end];
         }
         return null;
       },

@@ -21,7 +21,7 @@
   const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
   const PREFIX = "chunking:";
   const META_KEY = PREFIX + "__sync";               // { uid, email, t: {key: ms}, pending: {key: 1} } — không đồng bộ
-  const LOCAL_ONLY = new Set(["prefill", "home-focus", "tts-gen"]); // trạng thái tạm / cài đặt riêng của máy này
+  const LOCAL_ONLY = new Set(["prefill", "home-focus", "tts-gen", "deck"]); // trạng thái tạm / cài đặt riêng của máy này
   const FLUSH_DELAY = 4000, MIN_GAP = 15000, PULL_GAP = 30000;
 
   // ---------- Dữ liệu phụ ----------
