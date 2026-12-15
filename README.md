@@ -162,6 +162,13 @@ Tab **⚡ Luyện nhanh** nằm cạnh tên bộ ở đầu trang chủ (số m�
   - **💡 Gợi ý** tăng dần: câu gốc có chỗ trống → chữ cái đầu → đáp án.
   - Chấm dễ: bỏ qua hoa/thường, dấu câu, viết tắt, Anh–Mỹ và **Từ tương đương**.
 - **Lịch ôn:** lần đầu gặp thẻ trong lượt mà đúng ngay (không gợi ý) → nghỉ **1 → 3 → 7 → 14 → 30 ngày**; sai hoặc có gợi ý → **mai** ôn lại. Luyện nhanh tính vào chuỗi ngày 🔥, không tính vào mục tiêu “cụm 100/100”.
+- **✅ Thành thạo** — trang Luyện nhanh có 2 ngăn **Đang luyện / Thành thạo**:
+  - Cất cụm đã thuộc: bấm **✓** ở cuối dòng trong danh sách, hoặc nút **Cất vào Thành thạo** trong hộp Sửa cụm, hoặc bấm ✓ ở phần **“Cất vào Thành thạo?”** cuối mỗi lượt (liệt kê các cụm đúng ngay trong lượt). Có **Hoàn tác** ngay sau khi cất.
+  - Cụm đúng ngay **3 lần liên tiếp** có nhãn **“Có thể cất”** — chỉ là gợi ý.
+  - Cụm đã cất **không xuất hiện** trong lượt thường và không tính vào số đến hạn. Khi muốn ôn, mở ngăn Thành thạo → **LUYỆN THÀNH THẠO** (tối đa 20 cụm, xáo trộn).
+  - Luyện Thành thạo mà sai hoặc dùng gợi ý → cụm **tự về Đang luyện**, ôn lại từ ngày mai; cuối lượt có danh sách “Quên N cụm”.
+  - Ngăn Thành thạo: nút **↻** để tự đưa cụm về Đang luyện (đến hạn ngay hôm nay, lịch ôn bắt đầu lại).
+  - Bôi đen trúng cụm đã cất → thanh nhỏ báo “Đã có trong Thành thạo”.
 - Trên điện thoại, thanh trên chỉ còn 2 tab + tài khoản; 🔥 chuỗi ngày hiện ở thẻ **Mục tiêu hôm nay**.
 - Đồng bộ giữa các máy qua tài khoản (gộp theo từng cụm), có trong file sao lưu. Máy tính tạo sẵn giọng AI cho các cụm để iPhone nghe được.
 

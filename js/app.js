@@ -135,12 +135,21 @@
     };
   })();
 
-  function toast(msg) {
+  // act = { label, fn } → thêm nút bấm được trong toast (vd. Hoàn tác)
+  function toast(msg, act) {
     const t = document.getElementById("toast");
     t.textContent = msg;
+    if (act) {
+      const b = document.createElement("button");
+      b.className = "toast-act";
+      b.textContent = act.label;
+      b.addEventListener("click", () => { t.classList.remove("show"); act.fn(); });
+      t.append(" ", b);
+    }
+    t.classList.toggle("has-act", !!act);
     t.classList.add("show");
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove("show"), 2800);
+    toast.timer = setTimeout(() => t.classList.remove("show"), act ? 5000 : 2800);
   }
 
   // ---------- Cụm chunk ----------
@@ -158,12 +167,19 @@
   function removePending(text) { store.set("pending", pendingList().filter(p => normPhrase(p.text) !== normPhrase(text))); }
 
   // ---------- Luyện nhanh: cụm ngắn tự lưu khi học (dịch Việt → Anh), ôn theo lịch ----------
-  // quick = [{ id, vi, en, ctx: câu tiếng Anh gốc, ctxVi, from: id cụm, added, due, lvl, n: số lần luyện, ok: số lần đúng ngay, u: lúc sửa (ms) }]
+  // quick = [{ id, vi, en, ctx: câu tiếng Anh gốc, ctxVi, from: id cụm, added, due, lvl, n: số lần luyện, ok: số lần đúng ngay,
+  //            run: số lần đúng ngay liên tiếp, done: ngày cất vào Thành thạo ("" = đang luyện), u: lúc sửa (ms) }]
   // Xoá = giữ lại { id, del: 1, u } để máy khác đồng bộ cũng xoá theo.
+  // Thành thạo: cụm đã cất không vào lượt thường, không tính đến hạn; chỉ luyện khi bấm riêng — sai là tự về Đang luyện.
   const QUICK_DAYS = [1, 3, 7, 14, 30];
+  const QUICK_SUGGEST = 3; // đúng ngay 3 lần liên tiếp → nhãn "Có thể cất"
   const quickAll = () => store.get("quick", []);
   const quickList = () => quickAll().filter(q => !q.del);
-  const quickDue = () => quickList().filter(q => !q.due || q.due <= today());
+  const quickActive = () => quickList().filter(q => !q.done);
+  const quickMastered = () => quickList().filter(q => q.done);
+  const quickDue = () => quickActive().filter(q => !q.due || q.due <= today());
+  const quickSug = q => !q.done && (q.run || 0) >= QUICK_SUGGEST;
+  const quickWhere = q => q.done ? "Thành thạo" : "Luyện nhanh";
   const findQuick = en => quickList().find(q => normPhrase(q.en) === normPhrase(en));
   function saveQuick(item) {
     const all = quickAll(), k = all.findIndex(q => q.id === item.id);
@@ -178,6 +194,10 @@
     return item;
   }
   const deleteQuick = id => saveQuick({ id, del: 1 });
+  // Cất vào / đưa về khỏi Thành thạo. Đưa về: lịch ôn bắt đầu lại từ đầu (mặc định đến hạn hôm nay)
+  function setQuickDone(q, on, due = today()) {
+    saveQuick(Object.assign({}, q, on ? { done: today() } : { done: "", lvl: 0, run: 0, due }));
+  }
   function quickWant(texts) { const v = aiVoice(); if (v && texts.length) Tts.want(texts, v, 1.5); } // tạo sẵn giọng AI để iPhone nghe được
   const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Vị trí các cụm đang chờ xuất hiện trong câu → để in đậm
@@ -477,7 +497,8 @@
       if (text.length < 2 || text.split(" ").length > 10) return hide();
       cur = { text, source };
       const found = findExisting(text);
-      const quickBtn = findQuick(text) ? `<span class="sp-note">${icon("zap")} Đã có trong Luyện nhanh</span>`
+      const fq = findQuick(text);
+      const quickBtn = fq ? `<span class="sp-note">${icon(fq.done ? "circleCheck" : "zap")} Đã có trong ${quickWhere(fq)}</span>`
         : `<button class="sp-btn qk" data-act="quick">${icon("zap")} Luyện nhanh</button>`;
       el.innerHTML = (found
         ? `<span class="sp-note">Đã có cụm này</span><a class="sp-btn on" href="#/c/${encodeURIComponent(found.id)}">Mở “${esc(pretty(found.chunk))}”</a>`
@@ -954,8 +975,8 @@
     if (best) Object.assign(out, { ctx: best.ctx, ctxVi: best.ctxVi, from: best.from, vi: out.vi || best.vi });
     return out;
   }
-  // Hộp nhập cụm luyện nhanh → Promise<{ vi, en } | "delete" | null>
-  function quickDialog({ title, en = "", vi = "", ctx = "", ctxVi = "", okText = "Lưu", canDelete = false }) {
+  // Hộp nhập cụm luyện nhanh → Promise<{ vi, en } | "delete" | "move" | null>
+  function quickDialog({ title, en = "", vi = "", ctx = "", ctxVi = "", okText = "Lưu", canDelete = false, move = "" }) {
     return new Promise(resolve => {
       const wrap = document.createElement("div");
       wrap.className = "dlg-overlay";
@@ -965,6 +986,7 @@
           <label class="field"><span>Tiếng Anh</span><input id="qd-en" value="${esc(en)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
           <label class="field"><span>Nghĩa tiếng Việt</span><input id="qd-vi" value="${esc(vi)}" placeholder="Gõ nghĩa tiếng Việt…" autocomplete="off"></label>
           ${ctx ? `<div class="qd-ctx"><span class="lb">Câu gốc</span>${ctxVi ? `<span>${esc(ctxVi)}</span>` : ""}<span class="en">${esc(ctx)}</span></div>` : ""}
+          ${move ? `<button class="btn qd-move" data-ans="move">${move}</button>` : ""}
           <div class="dlg-actions">
             ${canDelete ? `<button class="btn danger qd-del" data-ans="del">${icon("trash")} Xoá</button>` : ""}
             <button class="btn" data-ans="0">Huỷ</button>
@@ -979,7 +1001,8 @@
         }
         document.removeEventListener("keydown", onKey, true);
         wrap.remove();
-        resolve(ans === "1" ? { en: inEn.value.trim().replace(/\s+/g, " "), vi: inVi.value.trim().replace(/\s+/g, " ") } : ans === "del" ? "delete" : null);
+        resolve(ans === "1" ? { en: inEn.value.trim().replace(/\s+/g, " "), vi: inVi.value.trim().replace(/\s+/g, " ") }
+          : ans === "del" ? "delete" : ans === "move" ? "move" : null);
       };
       const onKey = e => {
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done("0"); }
@@ -1001,7 +1024,8 @@
     const g = quickGuess(text, source);
     const r = await quickDialog({ title: "Thêm vào Luyện nhanh", en: text, vi: g.vi, ctx: g.ctx, ctxVi: g.ctxVi });
     if (!r) return;
-    if (findQuick(r.en)) return toast(`“${r.en}” đã có trong Luyện nhanh`);
+    const had = findQuick(r.en);
+    if (had) return toast(`“${r.en}” đã có trong ${quickWhere(had)}`);
     addQuick({ vi: r.vi, en: r.en, ctx: g.ctx, ctxVi: g.ctxVi, from: g.from });
     toast(`Đã thêm “${r.en}” vào Luyện nhanh · ${quickDue().length} cụm chờ luyện`);
     const tab = document.querySelector(".qk-tab");
@@ -2470,6 +2494,7 @@
   // LUYỆN NHANH — lật thẻ: tiếng Việt → gõ tiếng Anh, đúng thì tự sang thẻ sau
   // =========================================================
   let quickBusy = false; // đang trong lượt luyện → dữ liệu đồng bộ về không vẽ lại trang
+  let quickView = "active"; // ngăn đang mở ở trang Luyện nhanh: "active" | "done" (Thành thạo)
   const NO_CHUNK = { test: () => true, range: () => null };
   const QUICK_ROUND = 20;
   // Chấm dễ: bỏ qua hoa/thường, dấu câu, viết tắt, Anh–Mỹ, từ tương đương; sai 1 chữ cái vẫn tính đúng (typo)
@@ -2515,36 +2540,40 @@
     document.addEventListener("keydown", onKey);
     cleanup = () => { document.removeEventListener("keydown", onKey); clearTimeout(timer); quickBusy = false; };
 
-    // ---------- Danh sách ----------
+    // ---------- Danh sách: 2 ngăn Đang luyện / Thành thạo ----------
+    const rowHtml = (q, side, act) => `<div class="qk-row${q.done ? " is-done" : quickSug(q) ? " sug" : !q.due || q.due <= today() ? " is-due" : ""}">
+        <button class="qr-body" data-edit="${q.id}"><span class="qr-main"><span class="qr-vi">${esc(q.vi)}</span><span class="qr-en">${esc(q.en)}</span></span>${side}</button>${act}</div>`;
+    const keepBtn = (q, attr = "data-done") => `<button class="qr-act" ${attr}="${q.id}" title="Cất vào Thành thạo" aria-label="Cất “${esc(q.en)}” vào Thành thạo">${icon("check")}</button>`;
     function drawList() {
       ses = null;
       quickBusy = false;
       clearTimeout(timer);
       updateTabbar("luyen-nhanh");
-      const list = quickList(), due = quickDue(), t = today();
-      const sorted = list.slice().sort((a, b) => (a.due || "").localeCompare(b.due || "") || (b.u || 0) - (a.u || 0));
-      const next = sorted.find(q => q.due > t);
-      const rows = sorted.map(q => {
-        const isDue = !q.due || q.due <= t;
-        const sub = !q.n ? `<small class="new">Mới</small>`
-          : isDue ? `<small class="due">Đến hạn ôn</small>` : `<small>Ôn ${fmtDay(q.due)} · đúng ${q.ok}/${q.n}</small>`;
-        return `<button class="qk-row${isDue ? " is-due" : ""}" data-edit="${q.id}">
-          <span class="qr-main"><span class="qr-vi">${esc(q.vi)}</span><span class="qr-en">${esc(q.en)}</span></span>${sub}</button>`;
-      }).join("");
-      app.innerHTML = `
-        ${topbarHtml("quick")}
+      const active = quickActive(), mastered = quickMastered(), due = quickDue(), t = today();
+      const view = quickView === "done" && (mastered.length || active.length) ? "done" : "active";
+      let body;
+      if (view === "active") {
+        const sorted = active.slice().sort((a, b) => (a.due || "").localeCompare(b.due || "") || (b.u || 0) - (a.u || 0));
+        const next = sorted.find(q => q.due > t);
+        const rows = sorted.map(q => {
+          const isDue = !q.due || q.due <= t;
+          const st = !q.n ? `<small class="new">Mới</small>`
+            : isDue ? `<small class="due">Đến hạn ôn</small>` : `<small>Ôn ${fmtDay(q.due)} · đúng ${q.ok}/${q.n}</small>`;
+          return rowHtml(q, `<span class="qr-side">${st}${quickSug(q) ? `<small class="sug">${icon("check")} Có thể cất</small>` : ""}</span>`, keepBtn(q));
+        }).join("");
+        body = `
         <section class="qk-hero">
           <span class="qk-badge">${icon("zap")}</span>
           <div class="qk-hero-tx">
             <h1>Luyện nhanh</h1>
-            <p>${!list.length ? "Dịch thật nhanh các cụm ngắn bạn lưu trong lúc học."
-              : due.length ? `<b>${due.length} cụm đến hạn hôm nay</b> · tổng ${list.length} cụm`
-              : `Hôm nay ôn xong rồi${next ? ` · lần tới ${fmtDay(next.due)}` : ""} · tổng ${list.length} cụm`}</p>
+            <p>${!active.length ? (mastered.length ? "Đã cất hết vào Thành thạo — thêm cụm mới để luyện tiếp." : "Dịch thật nhanh các cụm ngắn bạn lưu trong lúc học.")
+              : due.length ? `<b>${due.length} cụm đến hạn hôm nay</b> · tổng ${active.length} cụm`
+              : `Hôm nay ôn xong rồi${next ? ` · lần tới ${fmtDay(next.due)}` : ""} · tổng ${active.length} cụm`}</p>
           </div>
-          ${due.length ? `<button class="btn big primary" data-start>BẮT ĐẦU · ${Math.min(due.length, QUICK_ROUND)} CỤM ${icon("arrowRight")}</button>`
-            : list.length ? `<button class="btn big" data-start="early">ÔN SỚM ${Math.min(list.length, QUICK_ROUND)} CỤM</button>` : ""}
+          ${due.length ? `<button class="btn big primary" data-start="due">BẮT ĐẦU · ${Math.min(due.length, QUICK_ROUND)} CỤM ${icon("arrowRight")}</button>`
+            : active.length ? `<button class="btn big" data-start="early">ÔN SỚM ${Math.min(active.length, QUICK_ROUND)} CỤM</button>` : ""}
         </section>
-        ${list.length ? "" : `<div class="qk-how">
+        ${active.length || mastered.length ? "" : `<div class="qk-how">
           <b>Cách thêm cụm:</b> trong lúc học, <b>bôi đen</b> một đoạn tiếng Anh (đáp án, câu nghe, mảnh bậc thang) → bấm
           <span class="qk-chip">${icon("zap")} Luyện nhanh</span> → gõ nghĩa tiếng Việt → <b>Lưu</b>. Hoặc thêm tay ngay dưới đây.</div>`}
         <form class="qk-add" autocomplete="off">
@@ -2552,18 +2581,44 @@
           <input id="qa-en" placeholder="Tiếng Anh" aria-label="Cụm tiếng Anh" autocapitalize="off" spellcheck="false">
           <button class="btn primary" type="submit">${icon("plus")} Thêm</button>
         </form>
-        ${list.length ? `<div class="sec-head"><h2>Các cụm</h2><span>${list.length} cụm · bấm để sửa</span></div><div class="qk-list">${rows}</div>` : ""}`;
+        ${active.length ? `<div class="sec-head"><h2>Các cụm</h2><span>bấm để sửa · ${icon("check")} để cất</span></div><div class="qk-list">${rows}</div>` : ""}`;
+      } else {
+        const rows = mastered.slice().sort((a, b) => (b.done || "").localeCompare(a.done || "") || (b.u || 0) - (a.u || 0)).map(q =>
+          rowHtml(q, `<span class="qr-side"><small>Cất ${fmtDay(q.done)}</small>${q.n ? `<small>đúng ${q.ok}/${q.n}</small>` : ""}</span>`,
+            `<button class="qr-act back" data-undone="${q.id}" title="Đưa về Đang luyện" aria-label="Đưa “${esc(q.en)}” về Đang luyện">${icon("refresh")}</button>`)).join("");
+        body = `
+        <section class="qk-hero done">
+          <span class="qk-badge">${icon("circleCheck")}</span>
+          <div class="qk-hero-tx">
+            <h1>Thành thạo</h1>
+            <p>${mastered.length ? `<b>${mastered.length} cụm đã thuộc</b> · không xuất hiện trong lượt thường, chỉ luyện khi bạn bấm`
+              : `Chưa có cụm nào. Bấm ${icon("check")} ở cụm đã thuộc (bên Đang luyện hoặc cuối mỗi lượt) để cất vào đây.`}</p>
+          </div>
+          ${mastered.length ? `<button class="btn big primary" data-start="done">LUYỆN THÀNH THẠO · ${Math.min(mastered.length, QUICK_ROUND)} CỤM ${icon("arrowRight")}</button>` : ""}
+        </section>
+        ${mastered.length ? `<div class="sec-head"><h2>Cụm đã thuộc</h2><span>luyện sai là tự về Đang luyện · ${icon("refresh")} để đưa về</span></div><div class="qk-list">${rows}</div>` : ""}`;
+      }
+      app.innerHTML = `
+        ${topbarHtml("quick")}
+        ${active.length || mastered.length ? `<div class="seg qk-seg">
+          <button class="tab${view === "active" ? " on" : ""}" data-view="active">${icon("zap")} Đang luyện <b>${active.length}</b></button>
+          <button class="tab${view === "done" ? " on" : ""}" data-view="done">${icon("circleCheck")} Thành thạo <b>${mastered.length}</b></button>
+        </div>` : ""}
+        ${body}`;
       bindTopbar();
-      quickWant(list.map(q => q.en));
+      quickWant(quickList().map(q => q.en));
+      app.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { quickView = b.dataset.view; drawList(); }));
       const start = $("[data-start]");
-      if (start) start.addEventListener("click", () => startSession(start.dataset.start === "early"));
-      $(".qk-add").addEventListener("submit", e => {
+      if (start) start.addEventListener("click", () => startSession(start.dataset.start));
+      const add = $(".qk-add");
+      if (add) add.addEventListener("submit", e => {
         e.preventDefault();
         const vi = $("#qa-vi"), en = $("#qa-en");
         const empty = [vi, en].find(x => !x.value.trim());
         if (empty) { shake(empty); empty.focus(); return; }
         const text = en.value.trim().replace(/\s+/g, " ");
-        if (findQuick(text)) { toast(`“${text}” đã có trong Luyện nhanh`); return; }
+        const had = findQuick(text);
+        if (had) { toast(`“${text}” đã có trong ${quickWhere(had)}`); return; }
         addQuick({ vi: vi.value.trim().replace(/\s+/g, " "), en: text });
         toast(`Đã thêm “${text}”`);
         drawList();
@@ -2571,14 +2626,26 @@
       });
       const listEl = $(".qk-list");
       if (listEl) listEl.addEventListener("click", async e => {
+        const keep = e.target.closest("[data-done]"), back = e.target.closest("[data-undone]");
+        if (keep || back) {
+          const q = byId((keep || back).dataset.done || (keep || back).dataset.undone);
+          if (!q) return;
+          setQuickDone(q, !!keep);
+          toast(keep ? `Đã cất “${q.en}” vào Thành thạo` : `Đã đưa “${q.en}” về Đang luyện`, { label: "Hoàn tác", fn: () => { saveQuick(Object.assign({}, q)); drawList(); } });
+          return drawList();
+        }
         const row = e.target.closest("[data-edit]");
         const q = row && byId(row.dataset.edit);
         if (!q) return;
-        const r = await quickDialog({ title: "Sửa cụm luyện nhanh", en: q.en, vi: q.vi, ctx: q.ctx, ctxVi: q.ctxVi, canDelete: true });
+        const r = await quickDialog({ title: "Sửa cụm luyện nhanh", en: q.en, vi: q.vi, ctx: q.ctx, ctxVi: q.ctxVi, canDelete: true,
+          move: q.done ? `${icon("refresh")} Đưa về Đang luyện` : `${icon("check")} Cất vào Thành thạo` });
         if (r === "delete") {
           if (!(await confirmDialog({ title: `Xoá “${esc(q.en)}”?`, body: "Cụm này sẽ ra khỏi Luyện nhanh (không ảnh hưởng phần Dịch).", okText: "Xoá", danger: true }))) return;
           deleteQuick(q.id);
           toast("Đã xoá khỏi Luyện nhanh");
+        } else if (r === "move") {
+          setQuickDone(q, !q.done);
+          toast(q.done ? `Đã đưa “${q.en}” về Đang luyện` : `Đã cất “${q.en}” vào Thành thạo`, { label: "Hoàn tác", fn: () => { saveQuick(Object.assign({}, q)); drawList(); } });
         } else if (r) {
           if (r.en !== q.en) quickWant([r.en]);
           saveQuick(Object.assign({}, q, r));
@@ -2588,11 +2655,12 @@
     }
 
     // ---------- Một lượt luyện ----------
-    function startSession(early) {
-      const pool = (early ? quickList() : quickDue()).slice()
-        .sort((a, b) => (a.due || "").localeCompare(b.due || "")).slice(0, QUICK_ROUND);
+    // mode: "due" = cụm đến hạn · "early" = ôn sớm mọi cụm đang luyện · "done" = luyện ngăn Thành thạo
+    function startSession(mode) {
+      const pool = mode === "done" ? shuffled(quickMastered()).slice(0, QUICK_ROUND)
+        : (mode === "early" ? quickActive() : quickDue()).slice().sort((a, b) => (a.due || "").localeCompare(b.due || "")).slice(0, QUICK_ROUND);
       if (!pool.length) return drawList();
-      ses = { ids: shuffled(pool).map(q => q.id), k: 0, total: pool.length, first: {}, again: new Set(),
+      ses = { mode, forgot: [], ids: shuffled(pool).map(q => q.id), k: 0, total: pool.length, first: {}, again: new Set(),
         combo: 0, best: 0, firstOk: 0, start: Date.now(), hint: 0, state: "ask", check: null, typedBad: "" };
       quickBusy = true;
       updateTabbar("session"); // ẩn thanh dưới khi đang luyện
@@ -2639,7 +2707,7 @@
       combo.classList.toggle("hot", ses.combo >= 3);
       combo.querySelector("b").textContent = ses.combo;
       const hints = quickHints(q);
-      $(".qk-kicker").innerHTML = `${icon("zap")} Dịch sang tiếng Anh${ses.k >= ses.total ? ' <span class="tag-review">Làm lại</span>' : ""}`;
+      $(".qk-kicker").innerHTML = `${icon("zap")} Dịch sang tiếng Anh${ses.mode === "done" ? ` <span class="tag-done">${icon("circleCheck")} Thành thạo</span>` : ""}${ses.k >= ses.total ? ' <span class="tag-review">Làm lại</span>' : ""}`;
       $(".qk-vi").textContent = q.vi;
       $(".qk-hints").innerHTML = hints.slice(0, ses.hint).map(h =>
         `<div class="tr-hint${h.answer ? " full" : ""}"><span class="lb">${h.lb}</span><span class="tx cloze"${h.answer ? " data-en" : ""}>${h.html}</span>${h.answer ? sayBtn(q.en) : ""}</div>`).join("");
@@ -2651,7 +2719,7 @@
         : st === "bad" ? `<div class="fix-lines">
             <div class="fix-line"><span class="lb">Bạn viết</span><span class="tx">${tokensHtml(ck.res.marks.user, ses.typedBad, false, ck.res.marks.gapEnd, NO_CHUNK)}</span></div>
             <div class="fix-line"><span class="lb">Đáp án</span><span class="tx" data-en>${tokensHtml(ck.res.marks.ref, q.en, true, false, NO_CHUNK)}</span>${sayBtn(q.en)}</div></div>
-            <p class="qk-again">${icon("alert")} Gõ lại cho đúng để đi tiếp — cụm này sẽ quay lại cuối lượt.</p>` : "";
+            <p class="qk-again">${icon("alert")} Gõ lại cho đúng để đi tiếp — cụm này sẽ quay lại cuối lượt${ses.forgot.includes(q.id) ? " và đã về Đang luyện" : ""}.</p>` : "";
       $(".qk-dock .dock-row").innerHTML = st === "ok" || st === "typo"
         ? `<button class="btn big primary" data-next>TIẾP TỤC</button>`
         : `${ses.hint < hints.length ? `<button class="btn big" data-hint>${icon("bulb")} ${ses.hint ? "GỢI Ý THÊM" : "GỢI Ý"}</button>` : ""}<button class="btn big primary" data-check>KIỂM TRA</button>`;
@@ -2662,11 +2730,17 @@
       check();
     }
     // Lần đầu gặp thẻ trong lượt: đúng ngay (không gợi ý) → lên bậc, nghỉ 1 → 3 → 7 → 14 → 30 ngày; sai / có gợi ý → mai ôn lại
+    // Lượt Thành thạo: đúng ngay → ở lại Thành thạo; sai / có gợi ý → tự về Đang luyện, ôn lại từ ngày mai
     function record(q, success) {
       ses.first[q.id] = success;
-      const lvl = success ? Math.min((q.lvl || 0) + 1, QUICK_DAYS.length) : Math.max((q.lvl || 0) - 1, 0);
-      const due = today(addDays(new Date(), success ? QUICK_DAYS[lvl - 1] : 1));
-      saveQuick(Object.assign({}, q, { lvl, due, n: (q.n || 0) + 1, ok: (q.ok || 0) + (success ? 1 : 0), last: today() }));
+      const upd = { n: (q.n || 0) + 1, ok: (q.ok || 0) + (success ? 1 : 0), last: today(), run: success ? (q.run || 0) + 1 : 0 };
+      if (ses.mode === "done") {
+        if (!success) { Object.assign(upd, { done: "", lvl: 0, due: today(addDays(new Date(), 1)) }); ses.forgot.push(q.id); }
+      } else {
+        upd.lvl = success ? Math.min((q.lvl || 0) + 1, QUICK_DAYS.length) : Math.max((q.lvl || 0) - 1, 0);
+        upd.due = today(addDays(new Date(), success ? QUICK_DAYS[upd.lvl - 1] : 1));
+      }
+      saveQuick(Object.assign({}, q, upd));
       markToday();
       logDay(e => { e.q = (e.q || 0) + 1; });
     }
@@ -2713,23 +2787,41 @@
       inp.focus({ preventScroll: true });
     }
     function quit() { if (ses && !ses.ended && document.activeElement) document.activeElement.blur(); drawList(); window.scrollTo(0, 0); }
+    // Cuối lượt: danh sách cụm (lượt thường: cụm đúng ngay, bấm ✓ để cất · lượt Thành thạo: cụm quên đã về Đang luyện)
+    function endListHtml() {
+      if (ses.mode === "done") {
+        const lost = ses.forgot.map(byId).filter(Boolean);
+        return lost.length ? `<div class="qk-keep lost">
+            <div class="qk-keep-h"><b>Quên ${lost.length} cụm</b><span>Đã tự về Đang luyện · ôn lại từ ngày mai</span></div>
+            <div class="qk-list">${lost.map(q => rowHtml(q, "", "")).join("")}</div></div>`
+          : `<p class="muted">Vẫn nhớ hết — các cụm ở lại Thành thạo.</p>`;
+      }
+      const good = Object.keys(ses.first).filter(id => ses.first[id]).map(byId).filter(q => q && !q.done)
+        .sort((a, b) => (b.run || 0) - (a.run || 0));
+      ses.keepOrig = {};
+      good.forEach(q => { ses.keepOrig[q.id] = q; });
+      return `<p class="muted">Cụm đúng ngay được nghỉ ít nhất 1 ngày (lâu dần 3 → 7 → 14 → 30). Cụm sai hoặc có gợi ý quay lại ngày mai.</p>
+        ${good.length ? `<div class="qk-keep">
+          <div class="qk-keep-h"><b>Cất vào Thành thạo?</b><span>Cụm bạn đúng ngay lượt này · bấm ${icon("check")} để cất, không gặp lại trong lượt thường</span></div>
+          <div class="qk-list">${good.map(q => rowHtml(q, quickSug(q) ? `<span class="qr-side"><small class="sug">${icon("check")} Có thể cất</small></span>` : "", keepBtn(q, "data-keep"))).join("")}</div></div>` : ""}`;
+    }
     function drawEnd() {
       clearTimeout(timer);
       ses.ended = true;
       quickBusy = false;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      const secs = Math.round((Date.now() - ses.start) / 1000), n = ses.total, ok = ses.firstOk, more = quickDue().length;
+      const secs = Math.round((Date.now() - ses.start) / 1000), n = ses.total, ok = ses.firstOk, more = ses.mode === "done" ? 0 : quickDue().length;
       app.innerHTML = `<div class="tr-focus qk-focus">
         <header class="tr-top"><button class="tr-close" data-back aria-label="Về danh sách">${icon("x")}</button></header>
         <section class="qk-end">
-          <span class="qk-badge big">${icon("zap")}</span>
-          <h1>${ok === n ? "Xuất sắc!" : ok >= n * 0.7 ? "Tốt lắm!" : "Xong lượt!"}</h1>
+          <span class="qk-badge big${ses.mode === "done" ? " done" : ""}">${icon(ses.mode === "done" ? "circleCheck" : "zap")}</span>
+          <h1>${ses.mode === "done" ? (ok === n ? "Vẫn nhớ hết!" : "Xong lượt Thành thạo") : ok === n ? "Xuất sắc!" : ok >= n * 0.7 ? "Tốt lắm!" : "Xong lượt!"}</h1>
           <div class="qk-stats">
             <div class="stat"><small>Đúng ngay</small><b>${ok}/${n}</b></div>
             <div class="stat"><small>Thời gian</small><b>${fmtSecs(secs)}</b></div>
             <div class="stat"><small>Chuỗi dài nhất</small><b>${ses.best}</b></div>
           </div>
-          <p class="muted">Cụm đúng ngay được nghỉ ít nhất 1 ngày (lâu dần 3 → 7 → 14 → 30). Cụm sai hoặc có gợi ý quay lại ngày mai.</p>
+          ${endListHtml()}
         </section>
         <div class="tr-dock qk-dock"><div class="dock-row">
           ${more ? `<button class="btn big" data-back>XONG</button><button class="btn big primary" data-again>LUYỆN TIẾP · ${Math.min(more, QUICK_ROUND)} CỤM</button>`
@@ -2738,7 +2830,23 @@
       endReadyAt = Date.now() + 500;
       app.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => { drawList(); window.scrollTo(0, 0); }));
       const again = $("[data-again]");
-      if (again) again.addEventListener("click", () => startSession(false));
+      if (again) again.addEventListener("click", () => startSession("due"));
+      const endList = $(".qk-keep .qk-list");
+      if (endList) endList.addEventListener("click", e => {
+        const say = e.target.closest("[data-edit]");
+        if (say) { const sq = byId(say.dataset.edit); if (sq) sayOnce(sq.en); return; } // bấm vào cụm → nghe lại
+        const b = e.target.closest("[data-keep]");
+        const q = b && byId(b.dataset.keep);
+        if (!q) return;
+        if (q.done) saveQuick(Object.assign({}, ses.keepOrig[q.id])); // bấm lần nữa → bỏ cất
+        else setQuickDone(q, true);
+        const on = !q.done;
+        b.classList.toggle("on", on);
+        b.closest(".qk-row").classList.toggle("kept", on);
+        b.title = on ? "Đã cất — bấm để bỏ" : "Cất vào Thành thạo";
+        b.blur(); // Enter sau đó vẫn là XONG / LUYỆN TIẾP, không bấm lại nút này
+        toast(on ? `Đã cất “${q.en}” vào Thành thạo` : `Đã bỏ cất “${q.en}”`);
+      });
     }
 
     drawList();

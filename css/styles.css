@@ -1342,3 +1342,48 @@ body.no-scroll { overflow: hidden; }
   .gc-streak.off { background: var(--surface-2); color: var(--muted) !important; }
   .gc-streak.off .ic { fill: none; }
 }
+
+/* ---------- Luyện nhanh · Thành thạo ---------- */
+.toast.has-act.show { pointer-events: auto; }
+.toast-act { margin-left: 6px; padding: 2px 4px; color: var(--gold); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+.qk-seg { margin-bottom: 14px; }
+.qk-seg .tab { gap: 6px; }
+.qk-seg .tab .ic { width: 17px; height: 17px; }
+.qk-seg .tab:first-child .ic { color: var(--orange); fill: var(--orange); stroke-width: 1.6; }
+.qk-seg .tab:last-child .ic { color: var(--green); stroke-width: 2.6; }
+.qk-seg .tab b { min-width: 22px; padding: 0 6px; border-radius: 99px; background: var(--surface-2); font-size: .78rem; line-height: 20px; color: var(--text-2); }
+.qk-seg .tab.on b { background: var(--surface); }
+.qk-hero.done { border-color: var(--green); background: var(--good-soft); box-shadow: 0 4px 0 var(--green-dk); }
+.qk-hero.done .qk-badge, .qk-badge.big.done { box-shadow: 0 3px 0 var(--green-dk); }
+.qk-badge.big.done { background: var(--good-soft); }
+.qk-hero.done .qk-badge .ic, .qk-badge.done .ic { color: var(--green); fill: none; stroke-width: 2.4; }
+.qk-hero p .ic, .sec-head span .ic, .qk-keep-h .ic { width: 15px; height: 15px; vertical-align: -2px; stroke-width: 2.6; }
+.qk-row { padding: 0; gap: 0; overflow: hidden; }
+.qk-row:hover { background: var(--surface); }
+.qr-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 10px 11px 14px; text-align: left; }
+.qr-body:hover { background: var(--surface-2); }
+.qr-side { flex: none; display: grid; justify-items: end; gap: 2px; }
+.qk-row small.sug { display: inline-flex; align-items: center; gap: 3px; color: var(--good); }
+.qk-row small.sug .ic { width: 13px; height: 13px; stroke-width: 3; }
+.qr-act { flex: none; align-self: stretch; width: 50px; display: grid; place-items: center; border-left: 2px solid var(--line); color: var(--muted); }
+.qr-act .ic { width: 22px; height: 22px; stroke-width: 2.8; }
+.qr-act:hover { background: var(--good-soft); color: var(--good); }
+.qr-act.back .ic { width: 19px; height: 19px; stroke-width: 2.4; }
+.qr-act.back:hover { background: var(--accent-soft); color: var(--accent); }
+.qk-row.sug { border-color: var(--green); }
+.qk-row.sug .qr-act { color: var(--good); background: var(--good-soft); border-left-color: var(--green); }
+.qk-row.is-done { border-color: var(--line); }
+.qr-act.on { background: var(--green) !important; color: #fff !important; border-left-color: var(--green-dk) !important; }
+.qk-row.kept { border-color: var(--green); }
+.qk-row.kept .qr-main { opacity: .6; }
+.qk-dlg .qd-move { width: 100%; margin-top: 12px; color: var(--good); }
+.qk-dlg .qd-move .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.tag-done { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .7rem; color: var(--good); background: var(--good-soft); }
+.qk-kicker .tag-done .ic { width: 12px; height: 12px; color: var(--good); fill: none; stroke-width: 3; }
+.qk-keep { width: 100%; text-align: left; display: grid; gap: 8px; margin-top: 4px; }
+.qk-keep-h { display: grid; gap: 1px; }
+.qk-keep-h b { font-size: 1.1rem; font-weight: 900; }
+.qk-keep-h span { color: var(--muted); font-weight: 700; font-size: .85rem; }
+.qk-keep .qk-list { margin-bottom: 0; }
+.qk-keep.lost .qk-keep-h b { color: var(--warn); }
+.qk-keep.lost .qk-row { border-color: var(--line); }
